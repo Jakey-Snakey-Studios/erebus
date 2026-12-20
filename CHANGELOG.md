@@ -7,7 +7,9 @@
 - The rocket launcher is gone: plasma rifle and shotgun pickups take its two spots; keys 1 to 4 pick guns.
 - Jakey is taken out of Erebus: the stage opens on its title card, the boss teleports straight in, and the clear screen leads to the tally.
 - Clipping: enemies by a wall are no longer sliced by it; the camera keeps off walls on the rail and stops in the middle of the freight lift.
-- Spawns: no enemies down in pits below the camera; enemies bursting out of a doorway wait until the door is up.
+- Spawns: no enemies down in pits or on lowered lifts; enemies bursting out of a doorway wait until the door is up.
+- No more screen-filling blasts: a fireball hitting you or a barrel going up beside you keeps its flash, shake and sound but not the sprite.
+- Stage Clear now leads to the tally (it looped without the ending cutscene).
 
 ## 0.1.0 (Dec 20, 2026): First Stage
 - Stage 1: Outpost Breach, an on-rails ride through Freedoom's E1M1, converted to 3D at load (walls, floors, doors that open as you arrive, a freight lift, sky).

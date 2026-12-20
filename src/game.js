@@ -465,7 +465,7 @@ function updateProjectiles(dt) {
 }
 function explodeBall(p, onPlayer) {
   p.alive = false; p.b.dispose();
-  addFx(p.fam, 'CDE', p.x, p.y, p.h - 10, 0.08, 1.2);
+  if (!onPlayer) addFx(p.fam, 'CDE', p.x, p.y, p.h - 10, 0.08, 1.2); // on you, the red hurt flash says it: no sprite in your face
   audio.play('dsfirxpl', { vol: 0.8, pan: panOf(p.x, p.y) });
   flashLight(p.x, p.y, p.h, p.lr * 1.5, p.lg * 1.5, p.lb * 1.5, 260, 0.3);
 }
@@ -639,7 +639,9 @@ function shootPickup(p) {
   if (!p.alive) return;
   if (p.P.barrel) {
     p.alive = false; const fl = G.L.floorAt(p.x, p.y) ?? 0; p.b.dispose();
-    addFx('BEXP', 'CDE', p.x, p.y, fl, 0.09, 1.3); explosionNoDirect(p.x, p.y, fl + 24); return;
+    // a barrel going up in your face is a wall of pixels: close ones keep the flash, shake and sound, not the sprite
+    if (Math.hypot(p.x - G.pos.x, p.y - G.pos.y) > 140) addFx('BEXP', 'CDE', p.x, p.y, fl, 0.09, 1.3);
+    explosionNoDirect(p.x, p.y, fl + 24); return;
   }
   p.alive = false; p.b.dispose();
   if (p.P.w) giveWeapon(p.P.w); else heal(p.P.hp);
@@ -734,7 +736,7 @@ function resetRun() {
   for (const d of G.L.doors) { d.target = 0; d.h = 0; d.group.position.y = 0; }
   for (const t of G.L.lifts) { t.y = t.target = t.low - t.top; t.group.position.y = t.y; }
   Object.assign(G, { hp: 100, score: 0, combo: 1, comboT: 0, kills: 0, shots: 0, hits: 0, taken: 0, route: '', weapons: ['pistol'], wpn: 'pistol', ammo: { pistol: 0 }, mag: { pistol: 12 },
-    reloadT: 0, fireT: 0, bossObj: null, slow: 1, branch: null, branchTaken: false, liftRide: null, continues: 0 });
+    reloadT: 0, fireT: 0, clearSaid: false, queued: 0, bossObj: null, slow: 1, branch: null, branchTaken: false, liftRide: null, continues: 0 });
   G.legs = G.stage.legs.slice(); G.leg = 0;
   placeCamera(G.stage.start, G.stage.startLook);
 }
@@ -1092,7 +1094,7 @@ function tick(dt) {
   if (G.state === 'intro') { G.introT += dt; if (G.introT > 1.4) beginLeg(); }
   if (['move', 'stop'].includes(G.state)) updateRail(dt);
   if (G.state === 'boss') { updateRail(dt); updateBoss(dt); }
-  if (G.state === 'won') { G.wonT += dt; if (G.wonT > 1.8) { if (JK.ready) startCut('end'); else { say('Stage Clear', 4); G.wonT = -3; } } if (G.wonT > 4.5 && !JK.ready) tally(); }
+  if (G.state === 'won') { G.wonT += dt; if (G.wonT > 1.8 && !G.clearSaid) { G.clearSaid = true; if (JK.ready) startCut('end'); else say('Stage Clear', 3.5); } if (G.wonT > 5.5 && !JK.ready) tally(); }
   if (G.state === 'cut') updateCut(dt);
   if (G.state === 'dead') G.deadT += dt;
   L.update(dt, G.time);
