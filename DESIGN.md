@@ -17,3 +17,9 @@ Jacob's ruling: use Freedoom's code and assets (BSD). Freedoom ships data only (
 - Projectiles (imp and boss fireballs) can be shot down.
 - Monsters move only between spots in view; anyone hidden for 3.5 s teleports back into view.
 - Unlimited continues halve the score; rank from score, accuracy, damage taken and continues.
+
+## Jakey And The Cutscenes (Jacob, Dec 20, 2026)
+Jacob: "lets make Jakey's 3d avatar in this. start sections with a camera pan around his character into his vision. make small animated cut scenes with him".
+- Model: `assets/jakey/jakey.glb`, exported from the studio's `jacob_v10.glb` with the character pipeline's `driver_export.py` (full mesh, Draco, 8 clips: Pistol Idle, Kneeling Idle, Kneel To Stand, Walk, Run; Rifle Jump Down, Idle, Idle Aiming). The pistol rides `Socket_HandR`; the re-export leaves socket offsets 100x too far, so `src/jakey.js` scales them back (checked: pistol 7 cm from the wrist).
+- He is scaled so his eyes sit at the gameplay eye height (46 map units), so the push into his eyes lands on the real play camera.
+- Every cutscene ends on the exact gameplay camera position and rotation; a QA sampler checks for jumps above 40 units or 0.12 in rotation between 100 ms samples (the only one flagged is the deliberate cut between the two boss shots).

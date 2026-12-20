@@ -8,3 +8,5 @@
 - Weapons: pistol, shotgun, chaingun, rocket launcher, plasma rifle; shoot a weapon or medkit to grab it.
 - Lightgun play: mouse or light gun aims, shoot off-screen (or right-click) to reload; attack warnings as closing rings; shooting an enemy mid-windup interrupts it; fireballs can be shot down.
 - Score, combo, headshots, rank tally, continues; Showcase attract mode.
+- Jakey, the player: the stage opens on him kneeling in the start room; the camera circles him as he stands and racks his pistol, then pushes into his eyes and play begins from exactly that view.
+- Cutscenes with Jakey: before the boss (a shot of him, then over his shoulder as The Warden teleports in) and the ending (the camera pulls out of his eyes and circles him as he walks to the wreck). Click to skip.

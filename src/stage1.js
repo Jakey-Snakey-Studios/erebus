@@ -28,7 +28,7 @@ export const STAGE1 = {
       { pts: [[2184, -288], [2280, -192]], stop: {
           id: 'eastroom', wave: ['SPOS','POSS','TROO','SPOS','SARG','TROO','POSS','SPOS','SARG','TROO'], look: [2380, -420], region: [2150, -720, 2560, 60], max: 10,
           caption: 'Reactor Bay', pickups: [{ kind: 'medi', at: [2420, -150] }] } },
-      { pts: [[2280, -24], [2256, 216], [2256, 288], [2184, 600], [2112, 672], [1950, 760], [1650, 880]], stop: { id: 'arena', boss: true } },
+      { pts: [[2280, -24], [2256, 216], [2256, 288], [2184, 600], [2112, 672], [1950, 760], [1450, 900]], stop: { id: 'arena', boss: true } },
     ],
     north: [
       { pts: [[888, 360], [864, 480], [864, 600], [840, 800]], stop: {
@@ -38,7 +38,7 @@ export const STAGE1 = {
       { pts: [[816, 1104], [1080, 1040], [1344, 1008]], stop: {
           id: 'cavewest', wave: ['TROO','SKUL','SARG','TROO','SKUL','SARG','TROO','SKUL','SARG'], look: [1750, 1060], region: [1150, 700, 2050, 1600], max: 9,
           caption: 'The Wound', pickups: [{ kind: 'rocket', at: [1560, 1000] }] } },
-      { pts: [[1500, 960], [1650, 880]], stop: { id: 'arena', boss: true } },
+      { pts: [[1500, 960], [1450, 900]], stop: { id: 'arena', boss: true } },
     ],
   },
   boss: {
