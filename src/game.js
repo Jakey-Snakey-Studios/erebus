@@ -52,13 +52,13 @@ const RINGS = [];
 
 // ---------- weapons ----------
 const WP = {
-  pistol:   { name: 'Pistol', fam: 'PISG', flash: 'PISF', fire: ['B', 'C', 'D'], dmg: [16, 22], rate: 0.2, mag: 12, auto: false, snd: 'pistol', spread: 0, pellets: 1, reload: 0.85 },
-  shotgun:  { name: 'Shotgun', fam: 'SHTG', flash: 'SHTF', fire: ['B', 'C', 'D', 'C', 'B'], dmg: [10, 14], rate: 0.72, mag: 8, auto: false, snd: 'shotgun', spread: 0.05, pellets: 7, reload: 1.0, give: 24, pump: true },
-  chaingun: { name: 'Chaingun', fam: 'CHGG', flash: 'CHGF', fire: ['A', 'B'], dmg: [11, 15], rate: 0.085, mag: 60, auto: true, snd: 'chaingun', spread: 0.014, pellets: 1, reload: 1.1, give: 180 },
+  pistol:   { name: 'Pistol', fam: 'PISG', flash: 'PISF', fire: ['B', 'C', 'D'], dmg: [16, 22], rate: 0.13, mag: 12, auto: false, snd: 'pistol', spread: 0, pellets: 1, reload: 0.7 },
+  shotgun:  { name: 'Shotgun', fam: 'SHTG', flash: 'SHTF', fire: ['B', 'C', 'D', 'C', 'B'], dmg: [10, 14], rate: 0.52, mag: 8, auto: false, snd: 'shotgun', spread: 0.05, pellets: 7, reload: 0.85, give: 24, pump: true },
+  chaingun: { name: 'Chaingun', fam: 'CHGG', flash: 'CHGF', fire: ['A', 'B'], dmg: [11, 15], rate: 0.085, mag: 60, auto: true, snd: 'chaingun', spread: 0.014, pellets: 1, reload: 0.9, give: 180 },
   rocket:   { name: 'Rocket Launcher', fam: 'MISG', flash: 'MISF', fire: ['B'], dmg: [110, 130], rate: 0.8, mag: 4, auto: false, snd: 'rocket', spread: 0, pellets: 1, reload: 1.2, give: 12, splash: 150 },
-  plasma:   { name: 'Plasma Rifle', fam: 'PLSG', flash: 'PLSF', fire: ['A', 'B'], dmg: [20, 26], rate: 0.1, mag: 40, auto: true, snd: 'plasma', spread: 0.008, pellets: 1, reload: 1.0, give: 160 },
+  plasma:   { name: 'Plasma Rifle', fam: 'PLSG', flash: 'PLSF', fire: ['A', 'B'], dmg: [20, 26], rate: 0.1, mag: 40, auto: true, snd: 'plasma', spread: 0.008, pellets: 1, reload: 0.85, give: 160 },
 };
-const ORDER = ['pistol', 'shotgun', 'chaingun', 'rocket', 'plasma'];
+const ORDER = ['pistol', 'shotgun', 'chaingun', 'plasma']; /* the rocket launcher was cut (Jacob, 20 Dec): WP.rocket stays only as the blast profile for barrels and the boss death */
 const PICK = {
   shotgun: { fam: 'SHOT', w: 'shotgun' }, chaingun: { fam: 'MGUN', w: 'chaingun' }, rocket: { fam: 'LAUN', w: 'rocket' }, plasma: { fam: 'PLAS', w: 'plasma' },
   stim: { fam: 'STIM', hp: 15 }, medi: { fam: 'MEDI', hp: 30 }, barrel: { fam: 'BAR1', barrel: true },
@@ -110,9 +110,9 @@ for (const n of ['dspistol', 'dsshotgn', 'dsfirsht', 'dsfirxpl', 'dsposit1', 'ds
 let HUDIMG = null, HUDR = null;
 async function boot() {
   const [L] = await Promise.all([loadLevel(FD, G.stage.map), loadSprites(FD), new Promise(r => { const i = new Image(); i.onload = () => { HUDIMG = i; r(); }; i.src = `${FD}/hud.png`; }),
-    fetch(`${FD}/hud.json`).then(r => r.json()).then(j => HUDR = j)]);
+    fetch(`${FD}/hud.json`).then(r => r.json()).then(j => HUDR = j), audio.load(SFX)]);
   G.L = L; scene.add(L.root, L.sky); buildBlockers(L);
-  try { await loadJakey(scene, EYE * YS); } catch (e) { console.warn('jakey', e); }
+  // Jakey was taken out of Erebus (Jacob, 20 Dec 2026): JK never loads, so the plain intro, boss and clear run instead of his cutscenes
   // light the level a touch more evenly for readability at range
   globalU.gamma.value = 1.08;
   precomputeSpots();
@@ -132,11 +132,13 @@ function precomputeSpots() {
     // a lift stop fights from the top, so look from there
     const [cx, cy] = leg.pts[leg.pts.length - 1], eye = toWorld(cx, cy, (st.lift ? L.sectorAt(cx, cy).floor : L.floorAt(cx, cy) ?? 0) + EYE);
     const lookA = Math.atan2(st.look[1] - cy, st.look[0] - cx), [x0, y0, x1, y1] = st.region;
-    let relax = 0;
+    let relax = 0; const stopFloor = st.lift ? L.sectorAt(cx, cy).floor : L.floorAt(cx, cy) ?? 0;
     const ok = (x, y) => {
       const d = Math.hypot(x - cx, y - cy); if (d < 220 - relax * 60 || d > 1100) return false;
       if (Math.abs(angDiff(Math.atan2(y - cy, x - cx), lookA)) > 0.72 + relax * 0.12) return false;
       const s = L.sectorAt(x, y); if (!s || s.ceil - s.floor < 64 || L.doors.some(dd => dd.sec === s.i)) return false;
+      // a pit below the stop, or a lift platform (they start lowered): half hidden, seen late
+      if (L.liftAt(x, y) || (L.floorAt(x, y) ?? s.floor) < stopFloor - 48) return false;
       if (BLOCK.some(b => distSeg(x, y, b) < 26 - relax * 8)) return false;
       return visibleFromPt(eye, x, y, s.floor + 30, true) && visibleFromPt(eye, x, y, s.floor + 6, true);
     };
@@ -159,6 +161,14 @@ function precomputeSpots() {
       const a = Math.atan2(cy - d.cy, cx - d.cx), ox = d.cx + Math.cos(a) * 72, oy = d.cy + Math.sin(a) * 72;
       if (ok(ox, oy) || (L.sectorAt(ox, oy) && visibleFromPt(eye, ox, oy, (L.floorAt(ox, oy) ?? 0) + 30))) st.doorPts.push({ d, ix: d.cx, iy: d.cy, x: ox, y: oy });
     }
+  }
+}
+// the camera's near plane cuts into any wall closer than a few units: push the rail point out
+function keepOffWalls(pos, r) {
+  for (let it = 0; it < 2; it++) for (const b of BLOCK) {
+    const [ax, ay, bx, by] = b, dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy || 1;
+    const t = clamp(((pos.x - ax) * dx + (pos.y - ay) * dy) / L2, 0, 1), qx = ax + t * dx, qy = ay + t * dy, d = Math.hypot(pos.x - qx, pos.y - qy);
+    if (d < r && d > 1e-3) { pos.x = qx + (pos.x - qx) / d * r; pos.y = qy + (pos.y - qy) / d * r; }
   }
 }
 function distSeg(x, y, b) { const [ax, ay, bx, by] = b, dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy || 1; const t = clamp(((x - ax) * dx + (y - ay) * dy) / L2, 0, 1); return Math.hypot(x - ax - t * dx, y - ay - t * dy); }
@@ -231,6 +241,7 @@ function updateRail(dt) {
     if (blocking) { sp = 0; if (!blocking.target) { blocking.target = 1; audio.play('dsdoropn', { vol: 0.9 }); } }
     G.s = Math.min(G.len, G.s + sp * dt);
     const p = G.curve.getPointAt(G.s / G.len); G.pos.set(p.x, p.z);
+    keepOffWalls(G.pos, 18);
     const ahead = G.curve.getPointAt(Math.min(1, (G.s + 140) / G.len));
     const st = G.legs[G.leg].stop;
     let ly = Math.atan2(ahead.z - p.z, ahead.x - p.x);
@@ -256,7 +267,7 @@ function updateRail(dt) {
       q.done = true; st.spawned++;
       if (q.door) { // bursts out of a doorway: the door opens, then it steps out
         const d = q.door.d; if (!d.target) { d.target = 1; audio.play('dsdoropn', { vol: 0.9, pan: panOf(q.x, q.y) }); }
-        const e = spawnMonster(q.type, q.door.ix, q.door.iy, 0, false); e.t = -0.55; e.tx = q.x; e.ty = q.y; e.doorOut = true;
+        const e = spawnMonster(q.type, q.door.ix, q.door.iy, 0, false); e.t = -0.55; e.tx = q.x; e.ty = q.y; e.doorOut = true; e.doorRef = d;
       } else spawnMonster(q.type, q.x, q.y, 0, true);
       break;
     }
@@ -329,6 +340,8 @@ function updateMonsters(dt) {
       if (e.type === 'SKUL' && e.deadT > 0.8) { e.b.dispose(); EN.splice(i, 1); continue; }
       if (e.deadT > 30) { e.b.dispose(); EN.splice(i, 1); continue; }
     } else if (e.state === 'appear') {
+      // out of a doorway: stay hidden until the door is up, or it walks out through the slab
+      if (e.doorRef && !G.L.doorOpen(e.doorRef)) e.t = Math.min(e.t, -0.13);
       if (e.t > 0) { e.state = 'walk'; e.t = 0; audio.play(pick(D.sight), { vol: 0.7, pan: panOf(e.x, e.y) }); if (!e.doorOut) pickStand(e); }
       e.b.pivot.visible = e.t > -0.12;
     } else if (e.painT > 0) {
@@ -387,6 +400,8 @@ function updateMonsters(dt) {
     e.b.set(e.type, letter, rot);
     e.b.pivot.position.set(e.x, fl + e.z, -e.y); e.b.face(G.yaw);
     const sec = G.L.sectorAt(e.x, e.y); e.b.mat.uniforms.light.value = sec ? Math.max(0.5, sec.light / 255) : 1;
+    // no depth nudge while still in a doorway, or the door slab would not hide it
+    e.b.mat.uniforms.depthBias.value = sec && G.L.doors.some(d => d.sec === sec.i) ? 0 : 26;
     const f = e.flash; e.b.mat.uniforms.flash.value.set(f * 0.9, f * 0.25, f * 0.2);
     if (D.kind === 'charge' && e.alive && e.state === 'aim' && e.cool <= 0 && camD < 900) { }
   }
@@ -407,7 +422,7 @@ function pickStand(e, back = 0) {
     const d = back || rnd(40, 140);
     const nx = e.x + Math.cos(a) * d, ny = e.y + Math.sin(a) * d;
     const f0 = G.L.floorAt(e.x, e.y), f1 = G.L.floorAt(nx, ny);
-    if (f1 == null || Math.abs(f1 - f0) > 24 || !clearLine(e.x, e.y, nx, ny) || Math.hypot(G.pos.x - nx, G.pos.y - ny) < 110) continue;
+    if (f1 == null || Math.abs(f1 - f0) > 24 || !clearLine(e.x, e.y, nx, ny) || BLOCK.some(b => distSeg(nx, ny, b) < 24) || Math.hypot(G.pos.x - nx, G.pos.y - ny) < 110) continue;
     e.tx = nx; e.ty = ny; return;
   }
   e.tx = e.x; e.ty = e.y;
@@ -471,7 +486,7 @@ function giveWeapon(w) {
   switchTo(w); G.pickT = 0.35; audio.play('pickup', { vol: 0.9 }); audio.play('dswpnup', { vol: 0.5 });
   say(P.name + '!', 1.6);
 }
-function switchTo(w) { if (G.wpn !== w) { G.wpn = w; G.swapT = 0.35; G.reloadT = 0; } }
+function switchTo(w) { if (G.wpn !== w) { G.wpn = w; G.swapT = 0.18; G.reloadT = 0; } }
 function cycleWeapon(dir) {
   const own = ORDER.filter(w => G.weapons.includes(w) && (w === 'pistol' || G.mag[w] + G.ammo[w] > 0));
   const i = own.indexOf(G.wpn); switchTo(own[(i + dir + own.length) % own.length]);
@@ -496,13 +511,15 @@ const offscreen = () => !G.mouse.inside || G.mouse.x < 0.004 || G.mouse.x > 0.99
 const ray = new THREE.Raycaster();
 function fire() {
   if (G.state !== 'move' && G.state !== 'stop' && G.state !== 'boss') return;
-  if (G.swapT > 0 || G.reloadT > 0 || G.fireT > 0) return;
+  // a click a moment early is kept and fires the instant the gun is ready, never dropped
+  if (G.swapT > 0 || G.reloadT > 0 || G.fireT > 0) { if (!WP[G.wpn].auto) G.queued = 0.2; return; }
+  G.queued = 0;
   if (offscreen()) { startReload(); return; }
   const P = WP[G.wpn];
-  if (G.mag[G.wpn] <= 0) { audio.play('empty', { vol: 0.8 }); G.fireT = 0.25; say('Reload! Shoot Off-Screen', 1.2, true); if (SET.autoReload || G.bot) startReload(); return; }
+  if (G.mag[G.wpn] <= 0) { audio.play('empty', { vol: 0.6 }); startReload(); return; }
   G.mag[G.wpn]--; G.fireT = P.rate; G.flashT = 0.09; G.kick = 1; G.shots++;
   audio.play(P.snd, { vol: G.wpn === 'chaingun' ? 0.75 : 0.95, jitter: 0.05 });
-  if (P.pump) setTimeout(() => audio.play('pump', { vol: 0.65 }), 330);
+  if (P.pump) setTimeout(() => audio.play('pump', { vol: 0.65 }), 250);
   G.shake = Math.max(G.shake, G.wpn === 'shotgun' ? 0.5 : G.wpn === 'rocket' ? 0.6 : 0.18);
   flashLight(G.pos.x + Math.cos(G.yaw) * 30, G.pos.y + Math.sin(G.yaw) * 30, G.eye, 1.4, 1.1, 0.7, 420, 0.07);
   let hitAny = false;
@@ -510,8 +527,9 @@ function fire() {
     const sx = G.mouse.x + (P.spread ? rnd(-1, 1) * P.spread * H / W : 0), sy = G.mouse.y + (P.spread ? rnd(-1, 1) * P.spread : 0);
     if (resolveShot(sx, sy, P)) hitAny = true;
   }
-  if (hitAny) G.hits++;
-  if (G.mag[G.wpn] === 0 && (SET.autoReload || G.bot)) setTimeout(startReload, 160);
+  if (hitAny) { G.hits++; G.hitMark = 0.14; }
+  // empty: reloads by itself (Jacob, 20 Dec); shooting off-screen still reloads early
+  if (G.mag[G.wpn] === 0) setTimeout(startReload, 90);
 }
 function resolveShot(sx, sy, P) {
   G.L.root.updateMatrixWorld(true);
@@ -797,7 +815,7 @@ addEventListener('keydown', e => {
   const k = e.key.toLowerCase();
   if (k === 'r') startReload();
   if (k === 'q') cycleWeapon(1);
-  if (k >= '1' && k <= '5') { const w = ORDER[+k - 1]; if (G.weapons.includes(w)) switchTo(w); }
+  if (k >= '1' && k <= '4') { const w = ORDER[+k - 1]; if (G.weapons.includes(w)) switchTo(w); }
   if (k === 'escape' || k === 'p') togglePause();
 });
 function togglePause() {
@@ -834,7 +852,7 @@ function drawWeapon(s) {
   // 320x200 screen space, 4:3 area centred; the gun drifts toward the aim point
   const sx = H / 200 * 0.72, sy = sx; const ox = W / 2 - 160 * sx + (G.mouse.x - 0.5) * W * 0.2;
   let dy = 0;
-  if (G.swapT > 0) dy = G.swapT / 0.35 * 90;
+  if (G.swapT > 0) dy = Math.min(1, G.swapT / 0.18) * 90;
   if (G.reloadT > 0) { const k = 1 - G.reloadT / P.reload; dy = Math.sin(Math.min(1, k) * Math.PI) * 70; }
   const bob = G.state === 'move' ? Math.abs(Math.sin(G.time * 7)) * 6 : 0;
   const t = 1 - G.fireT / P.rate;
@@ -895,6 +913,7 @@ function drawHud(dt) {
     hx.strokeStyle = G.reloadT > 0 ? 'rgba(255,255,255,0.35)' : '#ff3b1f'; hx.lineWidth = 2.5;
     hx.beginPath(); hx.moveTo(x - r, y); hx.lineTo(x - r * 0.35, y); hx.moveTo(x + r * 0.35, y); hx.lineTo(x + r, y); hx.moveTo(x, y - r); hx.lineTo(x, y - r * 0.35); hx.moveTo(x, y + r * 0.35); hx.lineTo(x, y + r); hx.stroke();
     hx.fillStyle = '#ffd23c'; hx.fillRect(x - 1.5, y - 1.5, 3, 3);
+    if (G.hitMark > 0) { const m = r * 0.9, a = Math.min(1, G.hitMark / 0.08); hx.strokeStyle = `rgba(255,255,255,${a})`; hx.lineWidth = 2.5; hx.beginPath(); hx.moveTo(x - m, y - m); hx.lineTo(x - m * 0.45, y - m * 0.45); hx.moveTo(x + m, y - m); hx.lineTo(x + m * 0.45, y - m * 0.45); hx.moveTo(x - m, y + m); hx.lineTo(x - m * 0.45, y + m * 0.45); hx.moveTo(x + m, y + m); hx.lineTo(x + m * 0.45, y + m * 0.45); hx.stroke(); }
   }
   // status: face and health (left), ammo (right), score (top right)
   const pad = H * 0.03, by = H - pad - 34 * s;
@@ -1051,8 +1070,13 @@ const STEP = 1 / 60;
 function frame(now) {
   requestAnimationFrame(frame);
   let dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (G.manual) return; // QA capture steps the game itself (__dr.step)
+  advance(dt);
+}
+function advance(dt) {
   if (G.state === 'load') return;
   if (G.paused) { render(); return; }
+  G.realDt = dt;
   if (G.hitstop > 0) { G.hitstop -= dt; dt *= 0.15; }
   const raw = dt; dt *= G.slow; G.slow = Math.min(1, G.slow + raw * 0.22);
   G.time += dt;
@@ -1072,10 +1096,13 @@ function tick(dt) {
   if (G.state === 'cut') updateCut(dt);
   if (G.state === 'dead') G.deadT += dt;
   L.update(dt, G.time);
+  // weapon timers run on real time so hit-stop and slow motion never delay the next shot
+  const wdt = G.realDt ?? dt;
+  G.fireT = Math.max(0, G.fireT - wdt); G.flashT = Math.max(0, G.flashT - wdt); G.kick = Math.max(0, G.kick - wdt * 8); G.hitMark = Math.max(0, (G.hitMark || 0) - wdt);
+  if (G.swapT > 0) G.swapT -= wdt;
+  if (G.reloadT > 0) { G.reloadT -= wdt; if (G.reloadT <= 0) finishReload(); }
+  if (G.queued > 0) { G.queued -= wdt; if (G.fireT <= 0 && G.swapT <= 0 && G.reloadT <= 0) fire(); }
   if (G.trigger && WP[G.wpn].auto && G.fireT <= 0) fire();
-  G.fireT = Math.max(0, G.fireT - dt); G.flashT = Math.max(0, G.flashT - dt); G.kick = Math.max(0, G.kick - dt * 8);
-  if (G.swapT > 0) G.swapT -= dt;
-  if (G.reloadT > 0) { G.reloadT -= dt; if (G.reloadT <= 0) finishReload(); }
   if (G.state !== 'cut') CUT.bars = Math.max(0, CUT.bars - dt * 2.5);
   G.hurtT = Math.max(0, G.hurtT - dt); G.pickT = Math.max(0, G.pickT - dt); G.msgT -= dt; G.subT -= dt; G.faceT -= dt;
   if (G.comboT > 0) { G.comboT -= dt; if (G.comboT <= 0) G.combo = 1; }
@@ -1097,7 +1124,7 @@ function render() { renderer.render(scene, cam); drawHud(); }
 requestAnimationFrame(frame);
 
 // QA hooks
-window.__dr = { G, EN, PR, PK, cam,  startGame, bot: on => { G.bot = on; }, WP, giveWeapon, tally, JK, CUT,
+window.__dr = { G, EN, PR, PK, cam,  startGame, step: dt => advance(dt), canvas, hud: () => hx.canvas, BLOCK: () => BLOCK, distSeg, visibleFromPt, MON, bot: on => { G.bot = on; }, WP, giveWeapon, tally, JK, CUT,
   testBoss: () => { audio.init(); resetRun(); hideMenus(); G.legs = [G.stage.routes.south[3]]; G.leg = 0; G.pos.set(1450, 900); G.eye = (G.L.floorAt(1450, 900) ?? 0) + EYE; arriveStop(); },
   testEnd: () => { const e = G.bossObj && G.bossObj.e; if (e) { G.bossObj.weak.forEach(w => w.hp = 0); G.bossObj.phase = G.stage.boss.hp.length - 1; nextBossPhase(); } } };
 boot().catch(e => { console.error(e); $('loading').textContent = 'Load Error: ' + e.message; });

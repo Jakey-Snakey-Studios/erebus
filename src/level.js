@@ -13,7 +13,7 @@ const MAXL = 6;
 const VERT = `
 attribute vec3 color;
 varying vec2 vUv; varying vec3 vCol; varying vec3 vW; varying float vDist;
-uniform vec4 uvRect; uniform float flipX;
+uniform vec4 uvRect; uniform float flipX; uniform float depthBias;
 void main(){
   vec2 u = uv; if (flipX > 0.5) u.x = 1.0 - u.x;
   vUv = uvRect.xy + u * uvRect.zw;
@@ -21,6 +21,8 @@ void main(){
   vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz;
   vec4 mv = viewMatrix * w; vDist = -mv.z;
   gl_Position = projectionMatrix * mv;
+  // sprites: test depth as if a little nearer, so a flat billboard by a wall isn't sliced by it
+  if (depthBias > 0.0) { vec4 q = projectionMatrix * vec4(mv.xy, min(mv.z + depthBias, -3.2), 1.0); gl_Position.z = q.z / q.w * gl_Position.w; }
 }`;
 const FRAG = `
 uniform sampler2D map; uniform float light; uniform float fullbright; uniform vec3 flash;
@@ -54,7 +56,7 @@ export function makeMat(tex, opts = {}) {
     uniforms: {
       map: { value: tex }, light: { value: opts.light ?? 1 }, fullbright: { value: opts.fullbright ?? 0 },
       flash: { value: new THREE.Vector3() }, uvRect: { value: new THREE.Vector4(0, 0, 1, 1) },
-      flipX: { value: 0 }, alphaTest: { value: opts.alphaTest ?? 0.5 },
+      flipX: { value: 0 }, depthBias: { value: opts.depthBias ?? 0 }, alphaTest: { value: opts.alphaTest ?? 0.5 },
       lp: { value: lights.lp }, lc: { value: lights.lc }, gamma: globalU.gamma,
     },
     side: opts.side ?? THREE.DoubleSide, transparent: !!opts.transparent, depthWrite: opts.depthWrite ?? true,

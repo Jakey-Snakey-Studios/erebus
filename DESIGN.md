@@ -1,7 +1,7 @@
 # Erebus Design Notes
 
 ## Pitch (Jacob, Dec 20, 2026)
-An original light-gun-style rail shooter with the feel of classic Doom. The camera follows a set path and stops for ambushes; demons burst out of doorways; you aim with a mouse or light gun and reload by shooting off-screen. Weapons are picked up along the way (shotgun, chaingun, rocket launcher, plasma). Some paths branch, and each stage ends with a boss that has weak points.
+An original light-gun-style rail shooter with the feel of classic Doom. The camera follows a set path and stops for ambushes; demons burst out of doorways; you aim with a mouse or light gun and reload by shooting off-screen. Weapons are picked up along the way (shotgun, chaingun, plasma; the rocket launcher was cut on 20 Dec at Jacob's call). Some paths branch, and each stage ends with a boss that has weak points.
 
 Kickoff answers: PC browser first; mouse plus light gun (Sinden and GUN4IR act as a mouse); a bigger campaign; title "Erebus" (Jacob's pick).
 Jacob's ruling: use Freedoom's code and assets (BSD). Freedoom ships data only (maps, art, sounds), no engine, so the game engine is our own (three.js), and it reads Freedoom's data.
@@ -18,7 +18,9 @@ Jacob's ruling: use Freedoom's code and assets (BSD). Freedoom ships data only (
 - Monsters move only between spots in view; anyone hidden for 3.5 s teleports back into view.
 - Unlimited continues halve the score; rank from score, accuracy, damage taken and continues.
 
-## Jakey And The Cutscenes (Jacob, Dec 20, 2026)
+## Jakey And The Cutscenes (Jacob, Dec 20, 2026; removed the same day)
+Removed in 0.2.0 at Jacob's call ("remove jakey from this"): the model files are gone and `src/jakey.js` is not loaded; the cutscene code stays dormant (it only runs when `JK.ready`). The notes below describe what was built.
+
 Jacob: "lets make Jakey's 3d avatar in this. start sections with a camera pan around his character into his vision. make small animated cut scenes with him".
 - Model: `assets/jakey/jakey.glb`, exported from the studio's `jacob_v10.glb` with the character pipeline's `driver_export.py` (full mesh, Draco, 8 clips: Pistol Idle, Kneeling Idle, Kneel To Stand, Walk, Run; Rifle Jump Down, Idle, Idle Aiming). The pistol rides `Socket_HandR`; the re-export leaves socket offsets 100x too far, so `src/jakey.js` scales them back (checked: pistol 7 cm from the wrist).
 - He is scaled so his eyes sit at the gameplay eye height (46 map units), so the push into his eyes lands on the real play camera.

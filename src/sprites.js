@@ -41,7 +41,7 @@ export function frameOf(fam, letter, rot) {
 export class Billboard {
   constructor(fam, { scale = 1, fullbright = 0 } = {}) {
     this.pivot = new THREE.Group();
-    this.mat = makeMat(SPR.fam[fam]?.tex, { fullbright, alphaTest: 0.5 });
+    this.mat = makeMat(SPR.fam[fam]?.tex, { fullbright, alphaTest: 0.5, depthBias: 26 });
     this.mesh = new THREE.Mesh(plane, this.mat);
     this.pivot.add(this.mesh);
     this.fam = fam; this.scale = scale; this.cur = null;

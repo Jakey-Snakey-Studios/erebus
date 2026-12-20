@@ -21,8 +21,8 @@ export const STAGE1 = {
       { pts: [[930, -40], [955, -132], [960, -240]], stop: {
           id: 'southhall', wave: ['POSS','TROO','SPOS','POSS','TROO','SARG','SPOS','TROO','POSS','SARG'], look: [700, -560], region: [480, -1060, 1250, -200], max: 10,
           caption: 'Nukage Processing',
-          pickups: [{ kind: 'rocket', at: [760, -420] }, { kind: 'medi', at: [1150, -300] }] } },
-      { pts: [[1272, -432]], stop: {
+          pickups: [{ kind: 'plasma', at: [760, -420] }, { kind: 'medi', at: [1150, -300] }] } },
+      { pts: [[1330, -444]], stop: { // ride in to the middle of the lift: on its edge the shaft walls cut through the camera
           id: 'lift', wave: ['TROO','SKUL','TROO','SPOS','SKUL','TROO'], look: [1600, -320], region: [1300, -700, 2050, -150], max: 6, lift: true,
           caption: 'Freight Lift' } },
       { pts: [[2184, -288], [2280, -192]], stop: {
@@ -37,7 +37,7 @@ export const STAGE1 = {
           pickups: [{ kind: 'plasma', at: [760, 1000] }, { kind: 'medi', at: [930, 900] }] } },
       { pts: [[816, 1104], [1080, 1040], [1344, 1008]], stop: {
           id: 'cavewest', wave: ['TROO','SKUL','SARG','TROO','SKUL','SARG','TROO','SKUL','SARG'], look: [1750, 1060], region: [1150, 700, 2050, 1600], max: 9,
-          caption: 'The Wound', pickups: [{ kind: 'rocket', at: [1560, 1000] }] } },
+          caption: 'The Wound', pickups: [{ kind: 'shotgun', at: [1560, 1000] }] } },
       { pts: [[1500, 960], [1450, 900]], stop: { id: 'arena', boss: true } },
     ],
   },

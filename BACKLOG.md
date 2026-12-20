@@ -1,7 +1,10 @@
 # Erebus Backlog
 
 ## Now
-- Jacob's first playtest of Stage 1 on the PC (mouse, and his light gun if he has one hooked up).
+- Jacob's playtest of 0.2.0 and his notes in Erebus Review 1 (Visual Editor).
+
+## Done (0.2.0, from Jacob's first playtest)
+- Clipping and spawn fixes; snappier guns; auto reload; rocket launcher cut; sound effects back; Jakey removed (Jacob's call).
 
 ## Next
 - Stage 2 (Freedoom E1M2 or E1M3) with a new boss; a "save the survivor" branch.
