@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Erebus Art</title>
+<!-- Renders the Showcase marquee (#mq, 1200x300) and the app icon (#icon, 512x512) for screenshots. -->
+<style>
+@font-face{font-family:"Metal Mania";src:url(../fonts/metal-mania-latin-400-normal.woff2) format("woff2")}
+html,body{margin:0;background:#000}
+.mq{width:1200px;height:300px;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 120%,#7a1206 0%,#2a0503 45%,#090101 80%);
+  border-top:10px solid #c8250e;border-bottom:10px solid #c8250e;box-sizing:border-box;display:flex;align-items:center;justify-content:center}
+.logo{font-family:"Metal Mania";font-size:230px;line-height:1;letter-spacing:.02em;
+  background:linear-gradient(#ffe9a0 10%,#ff9a2a 38%,#e0300f 64%,#6e0703 94%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 7px 0 #000) drop-shadow(0 0 30px rgba(255,80,10,.55));transform:translateY(8px)}
+.icon{width:512px;height:512px;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 70%,#8a1407,#1c0302 70%)}
+.icon .logo{font-size:440px;transform:translate(12px,22px)}
+.embers{position:absolute;inset:0;background:radial-gradient(2px 2px at 10% 70%,#ffb347,transparent),radial-gradient(2px 2px at 85% 60%,#ff7a1a,transparent),radial-gradient(3px 3px at 70% 85%,#ffd27a,transparent),radial-gradient(2px 2px at 25% 40%,#ff7a1a,transparent),radial-gradient(2px 2px at 55% 20%,#ffb347,transparent);opacity:.8}
+</style></head><body>
+<div id="root"></div>
+<script>
+const m = location.hash.slice(1) || 'mq';
+document.getElementById('root').innerHTML = m === 'icon' ? '<div class="icon"><div class="logo">E</div></div>' : '<div class="mq"><div class="embers"></div><div class="logo">Erebus</div></div>';
+document.fonts.load('100px "Metal Mania"').then(() => setTimeout(() => window.__ready = true, 200));
+</script></body></html>

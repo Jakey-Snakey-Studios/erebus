@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Level Viewer</title>
+<style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style></head>
+<body><script type="module">
+import * as THREE from '../lib/three.module.min.js';
+import { loadLevel, YS } from '../src/level.js';
+const r = new THREE.WebGLRenderer({ antialias: false });
+r.setSize(innerWidth, innerHeight); document.body.appendChild(r.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0);
+const cam = new THREE.PerspectiveCamera(74, innerWidth / innerHeight, 2, 8000);
+const L = await loadLevel('../assets/fd', new URLSearchParams(location.search).get('map') || 'E1M1');
+scene.add(L.root, L.sky);
+window.__view = (x, y, ang, open) => {
+  const s = L.sectorAt(x, y); const h = (s ? s.floor : 0) + 41;
+  cam.position.set(x, h * YS, -y);
+  cam.rotation.set(0, (ang - 90) * Math.PI / 180, 0, 'YXZ');
+  for (const d of L.doors) { d.target = open ? 1 : 0; }
+  for (let i = 0; i < 60; i++) L.update(0.1, i * 0.1);
+  L.sky.position.copy(cam.position);
+  r.render(scene, cam);
+  return { sector: s && s.i, floor: s && s.floor, info: r.info.render };
+};
+window.__ready = true;
+</script></body></html>
