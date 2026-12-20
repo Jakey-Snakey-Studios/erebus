@@ -125,6 +125,7 @@ async function boot() {
 
 // spawn spots for every stop: in view of the stop's camera, on open floor, spread out
 function precomputeSpots() {
+  scene.updateMatrixWorld(true); // sight rays need the level's real (1.2-tall) transforms
   const L = G.L, all = [...G.stage.legs, ...Object.values(G.stage.routes).flat()];
   for (const leg of all) {
     const st = leg.stop; if (!st.region || st.points) continue;
@@ -137,7 +138,7 @@ function precomputeSpots() {
       if (Math.abs(angDiff(Math.atan2(y - cy, x - cx), lookA)) > 0.72 + relax * 0.12) return false;
       const s = L.sectorAt(x, y); if (!s || s.ceil - s.floor < 64 || L.doors.some(dd => dd.sec === s.i)) return false;
       if (BLOCK.some(b => distSeg(x, y, b) < 26 - relax * 8)) return false;
-      return visibleFromPt(eye, x, y, s.floor + 30) && visibleFromPt(eye, x, y, s.floor + 6);
+      return visibleFromPt(eye, x, y, s.floor + 30, true) && visibleFromPt(eye, x, y, s.floor + 6, true);
     };
     // sample the region; if a cramped room yields too few spots, loosen the rules and sample finer
     let cand = [];
@@ -161,9 +162,10 @@ function precomputeSpots() {
   }
 }
 function distSeg(x, y, b) { const [ax, ay, bx, by] = b, dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy || 1; const t = clamp(((x - ax) * dx + (y - ay) * dy) / L2, 0, 1); return Math.hypot(x - ax - t * dx, y - ay - t * dy); }
-function visibleFromPt(from, x, y, h) {
+// noDoors: at load the doors are shut, but by the time the camera stands there they are open
+function visibleFromPt(from, x, y, h, noDoors) {
   const to = toWorld(x, y, h), dir = to.clone().sub(from), d = dir.length(); dir.normalize();
-  _rc.set(from, dir); _rc.far = d - 4; return _rc.intersectObjects(G.L.collide, true).length === 0;
+  _rc.set(from, dir); _rc.far = d - 4; return _rc.intersectObjects(noDoors ? G.L.collide.slice(0, 2) : G.L.collide, true).length === 0;
 }
 
 // ---------- camera on rails ----------
@@ -1095,7 +1097,7 @@ function render() { renderer.render(scene, cam); drawHud(); }
 requestAnimationFrame(frame);
 
 // QA hooks
-window.__dr = { G, EN, PR, PK, cam, startGame, bot: on => { G.bot = on; }, WP, giveWeapon, tally, JK, CUT,
+window.__dr = { G, EN, PR, PK, cam,  startGame, bot: on => { G.bot = on; }, WP, giveWeapon, tally, JK, CUT,
   testBoss: () => { audio.init(); resetRun(); hideMenus(); G.legs = [G.stage.routes.south[3]]; G.leg = 0; G.pos.set(1450, 900); G.eye = (G.L.floorAt(1450, 900) ?? 0) + EYE; arriveStop(); },
   testEnd: () => { const e = G.bossObj && G.bossObj.e; if (e) { G.bossObj.weak.forEach(w => w.hp = 0); G.bossObj.phase = G.stage.boss.hp.length - 1; nextBossPhase(); } } };
 boot().catch(e => { console.error(e); $('loading').textContent = 'Load Error: ' + e.message; });
