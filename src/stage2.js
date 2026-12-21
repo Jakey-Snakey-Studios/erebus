@@ -1,5 +1,5 @@
 // Stage 2 rail script on Freedoom's E1M4. Drafted with tools/autorail.py, then tuned by hand.
-// Working names: stage, captions and boss names are Jacob's call.
+// Names approved by Jacob 21 Dec 2026; changes to them are his call.
 export const STAGE2 = {
   map: 'E1M4', title: 'Stage 2', name: 'Deep Vault', music: 'stage2',
   start: [896, -1760], startLook: [896, -1460],

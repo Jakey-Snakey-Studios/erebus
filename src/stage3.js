@@ -1,6 +1,6 @@
 // Stage 3 rail script on Freedoom's E1M3. Drafted with tools/autorail.py (walkable route, open stops),
 // then tuned by hand. `cut` legs fade to black over a lift or ledge the camera can't ride smoothly.
-// Working names: stage, captions and boss names are Jacob's call.
+// Names approved by Jacob 21 Dec 2026; changes to them are his call.
 export const STAGE3 = {
   map: 'E1M3', title: 'Stage 3', name: 'Sludge Works', music: 'stage3',
   start: [-788, -216], startLook: [-788, 84],
