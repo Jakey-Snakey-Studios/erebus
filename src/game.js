@@ -71,7 +71,8 @@ const MON = {
   POSS: { hp: 20, pain: 0.78, speed: 70, walk: 'ABCD', atk: ['E', 'F'], wind: 1.05, dmg: 6, kind: 'hitscan', snd: 'dspistol', sight: ['dsposit1', 'dsposit2', 'dsposit3'], die: ['dspodth1', 'dspodth2', 'dspodth3'], painS: 'dspopain', death: 'HIJKL', gib: 'MNOPQRSTU', score: 100, ht: 56 },
   SPOS: { hp: 30, pain: 0.67, speed: 70, walk: 'ABCD', atk: ['E', 'F'], wind: 1.15, dmg: 10, kind: 'hitscan', snd: 'dsshotgn', sight: ['dsposit2'], die: ['dspodth2'], painS: 'dspopain', death: 'HIJKL', gib: 'MNOPQRSTU', score: 150, ht: 56 },
   TROO: { hp: 60, pain: 0.78, speed: 85, walk: 'ABCD', atk: ['E', 'F', 'G'], wind: 0.8, dmg: 10, kind: 'ball', ball: 'BAL1', snd: 'dsfirsht', sight: ['dsbgsit1', 'dsbgsit2'], die: ['dsbgdth1', 'dsbgdth2'], painS: 'dspopain', death: 'IJKLM', gib: 'NOPQRSTU', score: 200, ht: 56, painF: 'H' },
-  SARG: { hp: 150, pain: 0.7, speed: 230, walk: 'ABCD', atk: ['E', 'F', 'G'], wind: 0.45, dmg: 12, kind: 'bite', snd: 'dssgtatk', sight: ['dssgtsit'], die: ['dssgtdth'], painS: 'dsdmpain', death: 'IJKLMN', gib: null, score: 300, ht: 56, painF: 'H' },
+  // the pink worm demon (Jacob, Review 3: too hard): less health, slower rush, a readable windup, a softer bite
+  SARG: { hp: 90, pain: 0.85, speed: 160, walk: 'ABCD', atk: ['E', 'F', 'G'], wind: 0.7, dmg: 7, kind: 'bite', snd: 'dssgtatk', sight: ['dssgtsit'], die: ['dssgtdth'], painS: 'dsdmpain', death: 'IJKLMN', gib: null, score: 300, ht: 56, painF: 'H' },
   SKUL: { hp: 60, pain: 1, speed: 120, walk: 'AB', atk: ['C', 'D'], wind: 0.9, dmg: 10, kind: 'charge', snd: 'dssklatk', sight: ['dssklatk'], die: ['dsfirxpl'], painS: 'dsdmpain', death: 'FGHIJK', gib: null, score: 150, ht: 40, fly: 24, painF: 'E', bright: 1 },
   BOSS: { hp: 1800, pain: 0.0, speed: 60, walk: 'ABCD', atk: ['E', 'F', 'G'], wind: 1.15, dmg: 8, kind: 'ball', ball: 'BAL7', snd: 'dsfirsht', sight: ['dsbrssit'], die: ['dsbrsdth'], painS: 'dsdmpain', death: 'IJKLMNO', gib: null, score: 5000, ht: 64, painF: 'H', scale: 1.7 }, // Jacob, Review 2: too hard; fireballs 12 -> 8 damage
 };
@@ -715,7 +716,9 @@ function startBoss() {
   audio.play('dsbrssit', { vol: 1 });
   G.wantYaw = Math.atan2(B.at[1] - G.pos.y, B.at[0] - G.pos.x);
   // supplies at the edge of the pit
-  addPickup('chaingun', 1360, 1060); addPickup('medi', 1620, 1150);
+  // supplies where the camera can see (and shoot) them: the old medkit spot sat behind the rock slab
+  const seen = (cands) => cands.find(([x, y]) => visible(x, y, (G.L.floorAt(x, y) ?? 0) + 12) && visible(x, y, (G.L.floorAt(x, y) ?? 0) + 4)) || cands[cands.length - 1];
+  addPickup('chaingun', ...seen([[1360, 1060], [1400, 1040], [1330, 1000]])); addPickup('medi', ...seen([[1580, 1060], [1540, 1030], [1620, 1100], [1500, 1010]]));
 }
 function bossHit(e, dmg, h, P, blast) {
   const BO = G.bossObj; if (!BO || BO.trans > 0) return;

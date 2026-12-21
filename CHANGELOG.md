@@ -1,5 +1,10 @@
 # Erebus Changelog
 
+## 0.4.1 (Dec 21, 2026): Review 3 Notes
+- Into Nukage Processing: the camera clears the doorway before it turns and stops further into the room, away from the door jamb and the light column that filled the screen.
+- The worm demons are easier: 90 health (was 150), a slower rush, a longer windup you can shoot through, and a softer bite.
+- Boss supplies (chaingun and medkit) are placed where the camera can see and shoot them; the medkit was hidden behind the rock slab.
+
 ## 0.4.0 (Dec 21, 2026): Review 2 Notes
 - One route for now: the north rooms of E1M1 can only be reached by vaulting a window ledge, so the branch and the "lock" are gone. Branching returns in Stage 2 at a real door in view.
 - No more window jumps: the reactor bay fades to black and the ride picks up in the crater on the way to the arena.

@@ -14,7 +14,7 @@ export const STAGE1 = {
         id: 'junction', wave: ['POSS','SPOS','TROO','POSS','SPOS','SARG','TROO'], look: [900, 360], region: [600, -100, 1010, 520], max: 7,
         caption: 'The Junction',
         pickups: [{ kind: 'chaingun', at: [740, 300] }] } },
-      { pts: [[930, -40], [955, -132], [960, -240]], stop: {
+      { pts: [[930, -40], [958, -150], [962, -235], [952, -318]], stop: { // well clear of the doorway before it turns, or the jamb fills the screen
           id: 'southhall', wave: ['POSS','TROO','SPOS','POSS','TROO','SARG','SPOS','TROO','POSS','SARG'], look: [700, -560], region: [480, -1060, 1250, -200], max: 10,
           caption: 'Nukage Processing',
           pickups: [{ kind: 'plasma', at: [760, -420] }, { kind: 'medi', at: [1150, -300] }] } },
