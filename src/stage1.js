@@ -10,7 +10,7 @@ export const STAGE1 = {
         id: 'hangar', wave: ['POSS','POSS','SPOS','POSS','TROO','POSS','SPOS','TROO'], look: [330, 300], region: [-250, 0, 700, 520], max: 8, speed: 150,
         caption: 'Hangar Ambush',
         pickups: [{ kind: 'shotgun', at: [140, 430] }, { kind: 'stim', at: [-60, 90] }] } },
-    { pts: [[648, 96], [912, 48]], stop: {
+    { pts: [[110, 160], [360, 104], [648, 96], [912, 48]], stop: { // south of the window ledge: the old line crossed it
         id: 'junction', wave: ['POSS','SPOS','TROO','POSS','SPOS','SARG','TROO'], look: [900, 360], region: [600, -100, 1010, 520], max: 7,
         caption: 'The Junction',
         pickups: [{ kind: 'chaingun', at: [740, 300] }],
@@ -28,10 +28,10 @@ export const STAGE1 = {
       { pts: [[2184, -288], [2280, -192]], stop: {
           id: 'eastroom', wave: ['SPOS','POSS','TROO','SPOS','SARG','TROO','POSS','SPOS','SARG','TROO'], look: [2380, -420], region: [2150, -720, 2560, 60], max: 10,
           caption: 'Reactor Bay', pickups: [{ kind: 'medi', at: [2420, -150] }] } },
-      { pts: [[2280, -24], [2256, 216], [2256, 288], [2184, 600], [2112, 672], [1950, 760], [1450, 900]], stop: { id: 'arena', boss: true } },
+      { pts: [[2280, -24], [2256, 216], [2252, 330], [2208, 520], [2208, 690], [2110, 700], [2050, 680], [1940, 660], [1700, 800], [1450, 900]], stop: { id: 'arena', boss: true } },
     ],
     north: [
-      { pts: [[888, 360], [864, 480], [864, 600], [840, 800]], stop: {
+      { pts: [[918, 296], [882, 362], [872, 430], [864, 480], [864, 600], [840, 800]], stop: { // vault the window ledge square through its middle
           id: 'columns', wave: ['TROO','POSS','TROO','SPOS','POSS','TROO','SARG','SPOS','TROO','POSS'], look: [830, 1250], region: [600, 640, 1010, 1520], max: 10,
           caption: 'Column Hall',
           pickups: [{ kind: 'plasma', at: [760, 1000] }, { kind: 'medi', at: [930, 900] }] } },

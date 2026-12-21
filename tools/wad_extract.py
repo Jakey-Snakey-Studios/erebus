@@ -12,7 +12,7 @@ Writes, under out_dir:
 import json, os, struct, sys, wave
 from PIL import Image
 
-SPRITES = ["POSS", "SPOS", "TROO", "SARG", "HEAD", "SKUL", "BOSS", "BAL1", "BAL2", "BAL7",
+SPRITES = ["SHT2", "SGN2", "POSS", "SPOS", "TROO", "SARG", "HEAD", "SKUL", "BOSS", "BAL1", "BAL2", "BAL7",
            "MISL", "PLSS", "PLSE", "PUFF", "BLUD", "SHTG", "SHTF", "CHGG", "CHGF", "MISG",
            "MISF", "PLSG", "PLSF", "PISG", "PISF", "SHOT", "MGUN", "LAUN", "PLAS", "STIM",
            "MEDI", "BAR1", "BEXP", "TFOG", "IFOG", "CYBR", "SHEL", "CLIP", "ROCK", "CELL",

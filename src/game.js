@@ -53,14 +53,15 @@ const RINGS = [];
 // ---------- weapons ----------
 const WP = {
   pistol:   { name: 'Pistol', fam: 'PISG', flash: 'PISF', fire: ['B', 'C', 'D'], dmg: [16, 22], rate: 0.13, mag: 12, auto: false, snd: 'pistol', spread: 0, pellets: 1, reload: 0.7 },
-  shotgun:  { name: 'Shotgun', fam: 'SHTG', flash: 'SHTF', fire: ['B', 'C', 'D', 'C', 'B'], dmg: [10, 14], rate: 0.52, mag: 8, auto: false, snd: 'shotgun', spread: 0.05, pellets: 7, reload: 0.85, give: 24, pump: true },
+  // Freedoom 2's double-barrel (Jacob, 20 Dec: rework the shotgun): a wide flat blast that staggers and shoves, then break-open, load, close
+  shotgun:  { name: 'Double Shotgun', fam: 'SHT2', flash: 'SHT2', flashL: ['I', 'J'], fire: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'], dmg: [10, 14], rate: 0.58, mag: 8, auto: false, snd: 'dsdshtgn', spread: 0.065, spreadY: 0.022, pellets: 10, reload: 0.85, give: 24, dbl: true, shove: 4 },
   chaingun: { name: 'Chaingun', fam: 'CHGG', flash: 'CHGF', fire: ['A', 'B'], dmg: [11, 15], rate: 0.085, mag: 60, auto: true, snd: 'chaingun', spread: 0.014, pellets: 1, reload: 0.9, give: 180 },
   rocket:   { name: 'Rocket Launcher', fam: 'MISG', flash: 'MISF', fire: ['B'], dmg: [110, 130], rate: 0.8, mag: 4, auto: false, snd: 'rocket', spread: 0, pellets: 1, reload: 1.2, give: 12, splash: 150 },
   plasma:   { name: 'Plasma Rifle', fam: 'PLSG', flash: 'PLSF', fire: ['A', 'B'], dmg: [20, 26], rate: 0.1, mag: 40, auto: true, snd: 'plasma', spread: 0.008, pellets: 1, reload: 0.85, give: 160 },
 };
 const ORDER = ['pistol', 'shotgun', 'chaingun', 'plasma']; /* the rocket launcher was cut (Jacob, 20 Dec): WP.rocket stays only as the blast profile for barrels and the boss death */
 const PICK = {
-  shotgun: { fam: 'SHOT', w: 'shotgun' }, chaingun: { fam: 'MGUN', w: 'chaingun' }, rocket: { fam: 'LAUN', w: 'rocket' }, plasma: { fam: 'PLAS', w: 'plasma' },
+  shotgun: { fam: 'SGN2', w: 'shotgun' }, chaingun: { fam: 'MGUN', w: 'chaingun' }, rocket: { fam: 'LAUN', w: 'rocket' }, plasma: { fam: 'PLAS', w: 'plasma' },
   stim: { fam: 'STIM', hp: 15 }, medi: { fam: 'MEDI', hp: 30 }, barrel: { fam: 'BAR1', barrel: true },
 };
 
@@ -77,8 +78,9 @@ const THING = { 3004: 'POSS', 9: 'SPOS', 3001: 'TROO', 3002: 'SARG', 58: 'SARG',
 
 // ---------- level geometry helpers ----------
 let BLOCK = [];  // segments monsters and shots can't cross: [x1,y1,x2,y2]
+let WALLS = [];  // solid walls only (no ledges or windows): what the rail camera keeps off
 function buildBlockers(L) {
-  const m = L.map, V = m.v, S = m.s, SEC = L.SEC; BLOCK = [];
+  const m = L.map, V = m.v, S = m.s, SEC = L.SEC; BLOCK = []; WALLS = [];
   for (const l of m.l) {
     const [a, b, fl, , , r, lf] = l, [x1, y1] = V[a], [x2, y2] = V[b];
     let block = lf < 0 || (fl & 1);
@@ -88,6 +90,8 @@ function buildBlockers(L) {
       if (!isDoor && (Math.abs(A.floor - B.floor) > 24 || Math.min(A.ceil, B.ceil) - Math.max(A.floor, B.floor) < 56)) block = true;
     }
     if (block) BLOCK.push([x1, y1, x2, y2]);
+    if (lf < 0) WALLS.push([x1, y1, x2, y2]);
+    else if (r >= 0) { const A = SEC[S[r][5]], B = SEC[S[lf][5]]; if (!L.doors.some(d => d.sec === A.i || d.sec === B.i) && Math.min(A.ceil, B.ceil) - Math.max(A.floor, B.floor) < 40) WALLS.push([x1, y1, x2, y2]); }
   }
 }
 function segX(ax, ay, bx, by, cx, cy, dx, dy) {
@@ -104,7 +108,7 @@ const SFX = {
 };
 for (const n of ['dspistol', 'dsshotgn', 'dsfirsht', 'dsfirxpl', 'dsposit1', 'dsposit2', 'dsposit3', 'dspodth1', 'dspodth2', 'dspodth3', 'dspopain', 'dsbgsit1', 'dsbgsit2',
   'dsbgdth1', 'dsbgdth2', 'dssgtatk', 'dssgtsit', 'dssgtdth', 'dsdmpain', 'dssklatk', 'dsbrssit', 'dsbrsdth', 'dsplpain', 'dspldeth', 'dsitemup', 'dswpnup', 'dsdoropn',
-  'dsdorcls', 'dspstart', 'dspstop', 'dsbarexp', 'dstelept', 'dsslop', 'dsoof', 'dsclaw', 'dsposact', 'dsbgact', 'dsdmact', 'dsswtchn', 'dsrxplod', 'dsgetpow', 'dscybsit', 'dsmetal'])
+  'dsdorcls', 'dspstart', 'dspstop', 'dsbarexp', 'dstelept', 'dsslop', 'dsoof', 'dsclaw', 'dsposact', 'dsbgact', 'dsdmact', 'dsswtchn', 'dsrxplod', 'dsgetpow', 'dscybsit', 'dsmetal', 'dsdshtgn', 'dsdbopn', 'dsdbload', 'dsdbcls'])
   SFX[n] = `${FD}/snd/${n}.ogg`;
 
 let HUDIMG = null, HUDR = null;
@@ -165,7 +169,7 @@ function precomputeSpots() {
 }
 // the camera's near plane cuts into any wall closer than a few units: push the rail point out
 function keepOffWalls(pos, r) {
-  for (let it = 0; it < 2; it++) for (const b of BLOCK) {
+  for (let it = 0; it < 2; it++) for (const b of WALLS) {
     const [ax, ay, bx, by] = b, dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy || 1;
     const t = clamp(((pos.x - ax) * dx + (pos.y - ay) * dy) / L2, 0, 1), qx = ax + t * dx, qy = ay + t * dy, d = Math.hypot(pos.x - qx, pos.y - qy);
     if (d < r && d > 1e-3) { pos.x = qx + (pos.x - qx) / d * r; pos.y = qy + (pos.y - qy) / d * r; }
@@ -279,7 +283,9 @@ function updateRail(dt) {
     }
   }
   // eye height follows the floor (stairs and lifts)
-  const fl = L.floorAt(G.pos.x, G.pos.y);
+  let fl = L.floorAt(G.pos.x, G.pos.y);
+  // over a drop (a ledge, a window with a rail) hold height until 50 units past the edge, so the camera clears it
+  if (fl != null && G.state === 'move' && G.curve) { const b = G.curve.getPointAt(Math.max(0, (G.s - 50) / G.len)), fb = L.floorAt(b.x, b.z); if (fb != null && fb > fl) fl = fb; }
   if (fl != null) G.eye = G.liftRide ? fl + EYE : damp(G.eye, fl + EYE, 9, dt);
 }
 
@@ -503,7 +509,7 @@ function finishReload() {
   const P = WP[G.wpn], need = P.mag - G.mag[G.wpn];
   if (G.wpn === 'pistol') G.mag.pistol = P.mag;
   else { const take = Math.min(need, G.ammo[G.wpn]); G.mag[G.wpn] += take; G.ammo[G.wpn] -= take; }
-  if (P.pump) audio.play('pump', { vol: 0.8 });
+  if (P.dbl) audio.play('dsdbcls', { vol: 0.8 });
 }
 // off-screen shot (light gun) or a shot at the very edge reloads
 const offscreen = () => !G.mouse.inside || G.mouse.x < 0.004 || G.mouse.x > 0.996 || G.mouse.y < 0.004 || G.mouse.y > 0.996;
@@ -519,12 +525,12 @@ function fire() {
   if (G.mag[G.wpn] <= 0) { audio.play('empty', { vol: 0.6 }); startReload(); return; }
   G.mag[G.wpn]--; G.fireT = P.rate; G.flashT = 0.09; G.kick = 1; G.shots++;
   audio.play(P.snd, { vol: G.wpn === 'chaingun' ? 0.75 : 0.95, jitter: 0.05 });
-  if (P.pump) setTimeout(() => audio.play('pump', { vol: 0.65 }), 250);
-  G.shake = Math.max(G.shake, G.wpn === 'shotgun' ? 0.5 : G.wpn === 'rocket' ? 0.6 : 0.18);
+  if (P.dbl) { const w = G.wpn; [['dsdbopn', 0.3], ['dsdbload', 0.5], ['dsdbcls', 0.8]].forEach(([n, k]) => setTimeout(() => G.wpn === w && audio.play(n, { vol: 0.7 }), P.rate * k * 1000)); }
+  G.shake = Math.max(G.shake, G.wpn === 'shotgun' ? 0.7 : G.wpn === 'rocket' ? 0.6 : 0.18);
   flashLight(G.pos.x + Math.cos(G.yaw) * 30, G.pos.y + Math.sin(G.yaw) * 30, G.eye, 1.4, 1.1, 0.7, 420, 0.07);
   let hitAny = false;
   for (let k = 0; k < P.pellets; k++) {
-    const sx = G.mouse.x + (P.spread ? rnd(-1, 1) * P.spread * H / W : 0), sy = G.mouse.y + (P.spread ? rnd(-1, 1) * P.spread : 0);
+    const sx = G.mouse.x + (P.spread ? rnd(-1, 1) * P.spread * H / W : 0), sy = G.mouse.y + (P.spread ? rnd(-1, 1) * (P.spreadY ?? P.spread) : 0);
     if (resolveShot(sx, sy, P)) hitAny = true;
   }
   if (hitAny) { G.hits++; G.hitMark = 0.14; }
@@ -556,7 +562,16 @@ function resolveShot(sx, sy, P) {
   if (best.kind === 'proj') { o.hp -= rnd(...P.dmg); if (o.hp <= 0) { explodeBall(o, false); score(25, true); } return true; }
   if (best.kind === 'branch') { openBranch(); return true; }
   if (best.kind === 'pick') { shootPickup(o); return true; }
-  if (best.kind === 'mon') { damageMon(o, rnd(...P.dmg), best.h, P); return true; }
+  if (best.kind === 'mon') {
+    damageMon(o, rnd(...P.dmg), best.h, P);
+    // the double-barrel staggers and shoves: every pellet pushes it back a little and breaks its windup
+    if (P.shove && o.alive && o.type !== 'BOSS') {
+      o.painT = Math.max(o.painT, 0.28); if (o.state === 'wind') { o.state = 'aim'; o.cool = rnd(0.7, 1.2); }
+      const a = Math.atan2(o.y - G.pos.y, o.x - G.pos.x), nx = o.x + Math.cos(a) * P.shove, ny = o.y + Math.sin(a) * P.shove;
+      if (clearLine(o.x, o.y, nx, ny) && !BLOCK.some(b => distSeg(nx, ny, b) < 20) && Math.abs((G.L.floorAt(nx, ny) ?? -1e4) - (G.L.floorAt(o.x, o.y) ?? 0)) <= 24) { o.x = nx; o.y = ny; o.tx = nx; o.ty = ny; }
+    }
+    return true;
+  }
   return false;
 }
 const _wv = new THREE.Vector3();
@@ -862,7 +877,7 @@ function drawWeapon(s) {
   const letter = firing ? P.fire[Math.min(P.fire.length - 1, Math.floor(t * P.fire.length))] : 'A';
   const fr = F.map[letter + '0'] || F.map['A0']; if (!fr) return;
   const draw = (Fam, f, extraY = 0) => { const [x, y, w, h, lo, to] = f.r; hx.drawImage(Fam.img, x, y, w, h, ox + (1 - lo) * sx + Math.sin(G.time * 3.5) * 3 * (G.state === 'move'), (32 - to + dy + bob + extraY + G.kick * 6) * sy + (H - 200 * sy), w * sx, h * sy); };
-  if (G.flashT > 0 && FF) { const ff = FF.map[(G.wpn === 'rocket' ? 'ABCD'[Math.floor((0.09 - G.flashT) / 0.09 * 3)] || 'A' : 'A') + '0'] || FF.map['A0']; if (ff) draw(FF, ff); }
+  if (G.flashT > 0 && FF) { const fl = P.flashL ? P.flashL[G.flashT > 0.045 ? 0 : 1] : G.wpn === 'rocket' ? 'ABCD'[Math.floor((0.09 - G.flashT) / 0.09 * 3)] || 'A' : 'A'; const ff = FF.map[fl + '0'] || FF.map['A0']; if (ff) draw(FF, ff); }
   draw(F, fr);
 }
 function drawHud(dt) {
@@ -917,22 +932,45 @@ function drawHud(dt) {
     hx.fillStyle = '#ffd23c'; hx.fillRect(x - 1.5, y - 1.5, 3, 3);
     if (G.hitMark > 0) { const m = r * 0.9, a = Math.min(1, G.hitMark / 0.08); hx.strokeStyle = `rgba(255,255,255,${a})`; hx.lineWidth = 2.5; hx.beginPath(); hx.moveTo(x - m, y - m); hx.lineTo(x - m * 0.45, y - m * 0.45); hx.moveTo(x + m, y - m); hx.lineTo(x + m * 0.45, y - m * 0.45); hx.moveTo(x - m, y + m); hx.lineTo(x - m * 0.45, y + m * 0.45); hx.moveTo(x + m, y + m); hx.lineTo(x + m * 0.45, y + m * 0.45); hx.stroke(); }
   }
-  // status: face and health (left), ammo (right), score (top right)
-  const pad = H * 0.03, by = H - pad - 34 * s;
-  hx.fillStyle = 'rgba(0,0,0,0.55)'; hx.fillRect(pad - 6, by - 6, 112 * s, 44 * s);
+  // status: two tight plates that hug what they show (Jacob, Review 1: less wasted space)
+  const k = s * 0.78, pad = Math.round(H * 0.018), m = 4 * k;
+  const plate = (x, y, w, h, left) => {
+    const c = h * 0.32; hx.beginPath();
+    if (left) { hx.moveTo(x, y); hx.lineTo(x + w - c, y); hx.lineTo(x + w, y + c); hx.lineTo(x + w, y + h); hx.lineTo(x, y + h); }
+    else { hx.moveTo(x + c, y); hx.lineTo(x + w, y); hx.lineTo(x + w, y + h); hx.lineTo(x, y + h); hx.lineTo(x, y + c); }
+    hx.closePath(); hx.fillStyle = 'rgba(10,5,3,0.62)'; hx.fill(); hx.strokeStyle = 'rgba(255,120,40,0.4)'; hx.lineWidth = 1.5; hx.stroke();
+  };
+  const numW = (n, sc, pct) => { let w = 0; for (const c of String(Math.max(0, Math.floor(n)))) w += (HUDR['STTNUM' + c]?.[2] || 14) * sc; return w + (pct ? (HUDR.STTPRCNT?.[2] || 14) * sc : 0); };
+  // left: face, health number, health bar
   let face = 'STFST' + Math.min(4, Math.floor((100 - G.hp) / 20)) + (G.faceT > 0 ? '0' : String(Math.floor(G.time * 0.7) % 3));
   if (G.faceT > 0) face = 'STFOUCH' + Math.min(4, Math.floor((100 - G.hp) / 20));
   if (G.hp <= 0) face = 'STFDEAD0';
-  hudPic(face, pad, by, s);
-  hudNum(G.hp, pad + 104 * s, by + 4 * s, s, 'right', true);
-  const P = WP[G.wpn];
-  const ax = W - pad;
-  hx.fillStyle = 'rgba(0,0,0,0.55)'; hx.fillRect(ax - 130 * s, by - 6, 130 * s + 6, 44 * s);
-  hudNum(G.mag[G.wpn] ?? 0, ax - 54 * s, by + 4 * s, s, 'right');
-  hx.font = `800 ${Math.round(8 * s)}px "Saira Condensed"`; hx.textAlign = 'right'; hx.fillStyle = '#f3d9a0';
-  hx.fillText(G.wpn === 'pistol' ? '∞' : String(G.ammo[G.wpn] ?? 0), ax - 6 * s, by + 16 * s);
-  hx.font = `600 ${Math.round(6 * s)}px "Saira Condensed"`; hx.fillStyle = '#c8b48a'; hx.fillText(P.name, ax - 6 * s, by + 30 * s);
-  if (G.mag[G.wpn] === 0 && G.reloadT <= 0 && Math.sin(G.time * 10) > 0) { hx.font = `800 ${Math.round(H * 0.05)}px "Saira Condensed"`; hx.textAlign = 'center'; hx.fillStyle = '#ff3b1f'; hx.fillText('Reload', W / 2, H * 0.72); }
+  const fr = HUDR[face] || [0, 0, 24, 29], fw = fr[2] * k, fh = fr[3] * k, ph = fh + 2 * m, py = H - pad - ph, bw = 58 * k;
+  const lw = m + fw + 5 * k + Math.max(numW(G.hp, k, true), bw) + m * 2.2;
+  plate(pad, py, lw, ph, true);
+  hudPic(face, pad + m, py + m, k);
+  const hx0 = pad + m + fw + 5 * k;
+  hudNum(G.hp, hx0, py + m + 1 * k, k, 'left', true);
+  const hp = Math.max(0, G.hp) / 100, bh = 4.5 * k, bY = py + ph - m - bh;
+  hx.fillStyle = 'rgba(255,255,255,0.12)'; hx.fillRect(hx0, bY, bw, bh);
+  hx.fillStyle = hp > 0.5 ? '#e8371b' : hp > 0.25 ? '#ff7a1a' : (Math.sin(G.time * 12) > 0 ? '#ffd23c' : '#e8371b'); hx.fillRect(hx0, bY, bw * hp, bh);
+  // right: the magazine as bullets (a segmented bar for big magazines), count, reserve and gun name
+  const P = WP[G.wpn], mag = G.mag[G.wpn] ?? 0, rel = G.reloadT > 0 ? 1 - G.reloadT / P.reload : -1;
+  const shown = rel >= 0 ? Math.floor(P.mag * rel) : mag, few = P.mag <= 12;
+  const pw = few ? 3.4 * k : 2.2 * k, pg = few ? 1.8 * k : 0.9 * k, segs = few ? P.mag : 20, pipsW = segs * (pw + pg) - pg;
+  const nW = numW(P.mag, k, false), rw = m * 2.2 + pipsW + 6 * k + nW + m, rx = W - pad - rw;
+  plate(rx, py, rw, ph, false);
+  const pipH = few ? 12 * k : 9 * k, pipY = py + m + 2 * k, px0 = rx + m * 2.2;
+  for (let i = 0; i < segs; i++) {
+    const on = few ? i < shown : i < Math.ceil(shown / P.mag * segs);
+    hx.fillStyle = on ? (rel >= 0 ? 'rgba(255,210,60,0.55)' : few ? '#f3c34a' : '#ff8a2a') : 'rgba(255,255,255,0.1)';
+    hx.fillRect(px0 + i * (pw + pg), pipY + (few ? 0 : (12 - 9) * k), pw, pipH);
+    if (few && on) { hx.fillStyle = 'rgba(255,255,255,0.35)'; hx.fillRect(px0 + i * (pw + pg), pipY, pw, 2 * k); }
+  }
+  hudNum(mag, rx + rw - m, py + m + 1 * k, k, 'right');
+  hx.font = `700 ${Math.round(7.5 * k)}px "Saira Condensed"`; hx.textBaseline = 'alphabetic';
+  hx.textAlign = 'left'; hx.fillStyle = '#c8b48a'; hx.fillText(rel >= 0 ? 'Reloading' : P.name, px0, py + ph - m);
+  hx.textAlign = 'right'; hx.fillStyle = '#f3d9a0'; hx.fillText(G.wpn === 'pistol' ? '∞' : '+' + (G.ammo[G.wpn] ?? 0), rx + rw - m, py + ph - m);
   hx.textAlign = 'right'; hx.font = `800 ${Math.round(H * 0.035)}px "Saira Condensed"`; hx.fillStyle = '#f3d9a0';
   hx.fillText(G.score.toLocaleString(), W - pad, pad + H * 0.03);
   if (G.combo > 1) { hx.font = `800 ${Math.round(H * 0.026)}px "Saira Condensed"`; hx.fillStyle = '#ffb02e'; hx.fillText('Combo x' + G.combo, W - pad, pad + H * 0.065); }

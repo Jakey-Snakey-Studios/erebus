@@ -5,7 +5,7 @@ python tools/pack.py <extract_dir> <assets_dir>
 import glob, json, os, shutil, subprocess, sys
 from PIL import Image
 
-FAMILIES = ["POSS", "SPOS", "TROO", "SARG", "SKUL", "HEAD", "BOSS", "BAL1", "BAL7", "MISL", "PLSS", "PLSE",
+FAMILIES = ["SHT2", "SGN2", "POSS", "SPOS", "TROO", "SARG", "SKUL", "HEAD", "BOSS", "BAL1", "BAL7", "MISL", "PLSS", "PLSE",
             "PUFF", "BLUD", "SHTG", "SHTF", "CHGG", "CHGF", "MISG", "MISF", "PLSG", "PLSF", "PISG", "PISF",
             "SHOT", "MGUN", "LAUN", "PLAS", "STIM", "MEDI", "BAR1", "BEXP", "TFOG", "IFOG", "SHEL", "CLIP",
             "ROCK", "CELL", "COLU", "TLMP", "TLP2", "CAND", "ELEC", "POL1", "POL5", "POB1", "SMIT", "COL1",

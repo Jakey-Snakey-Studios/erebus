@@ -1,5 +1,10 @@
 # Erebus Changelog
 
+## 0.3.0 (Dec 21, 2026): Review 1 Notes
+- New shotgun: the Double Shotgun (Freedoom 2's double-barrel) replaces the pump gun. Ten pellets in a wide flat blast that staggers and shoves enemies back, with a break-open, load and close cycle after every shot.
+- New HUD: two tight plates. Left: face, health and a health bar. Right: the magazine as bullets (a segmented bar for the big guns) that refill as you reload, with reserve ammo and the gun's name.
+- Camera clipping: the rail out of the hangar no longer cuts across the window ledge into the courtyard; the vault into Column Hall crosses the ledge square through its middle; the drop to the arena goes through the middle of the window, not its corner, and the camera holds its height over a rail or ledge until it is past it. The camera keeps off solid walls only, so it no longer sticks and jumps at ledges.
+
 ## 0.2.0 (Dec 20, 2026): Playtest Fixes
 - Sound effects play again (they were never loaded; only the music played).
 - Snappier guns: a click a moment early is kept and fires the instant the gun is ready; weapon timers ignore hit-stop; faster pistol (0.13 s) and shotgun (0.52 s); quicker swaps and reloads; a white hit marker on the crosshair.
