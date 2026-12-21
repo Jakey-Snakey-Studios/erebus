@@ -168,8 +168,10 @@ function buildLevel(m, sizes, base) {
       const sd = S[si], F = SEC[sd[5]], xo = sd[0], yo = sd[1];
       const lt = lightOf(F, x2 - x1, y2 - y1);
       if (oi < 0) { // one-sided
-        const texTop = (lowerUnpeg ? F.floor + (sizes[sd[4]]?.[1] || 128) : F.ceil) + yo;
-        wallPiece('tex', sd[4], ax, ay, bx, by, F.floor, F.ceil, texTop, xo, len, lt, 'static');
+        // a door's side walls (door tracks) must reach its open height, or an open door leaves a hole beside it
+        const dS = doorBySec.get(F.i), top = dS ? Math.max(F.ceil, dS.open) : F.ceil;
+        const texTop = (lowerUnpeg ? F.floor + (sizes[sd[4]]?.[1] || 128) : top) + yo;
+        wallPiece('tex', sd[4], ax, ay, bx, by, F.floor, top, texTop, xo, len, lt, 'static');
         continue;
       }
       const B = SEC[S[oi][5]];

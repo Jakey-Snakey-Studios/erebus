@@ -58,7 +58,8 @@ const WP = {
   shotgun:  { name: 'Double Shotgun', fam: 'SHT2', flash: 'SHT2', flashL: ['I', 'J'], fire: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'], dmg: [10, 14], rate: 0.58, mag: 8, auto: false, snd: 'dsdshtgn', spread: 0.065, spreadY: 0.022, pellets: 10, reload: 0.85, give: 24, dbl: true, shove: 4, kick: 22, punch: 0.055, shk: 0.75 },
   chaingun: { name: 'Chaingun', fam: 'CHGG', flash: 'CHGF', fire: ['A', 'B'], dmg: [11, 15], rate: 0.085, mag: 60, auto: true, snd: 'chaingun', spread: 0.014, pellets: 1, reload: 0.9, give: 180, shove: 1.5, kick: 6, punch: 0.007, shk: 0.22 },
   rocket:   { name: 'Rocket Launcher', fam: 'MISG', flash: 'MISF', fire: ['B'], dmg: [110, 130], rate: 0.8, mag: 4, auto: false, snd: 'rocket', spread: 0, pellets: 1, reload: 1.2, give: 12, splash: 150 },
-  plasma:   { name: 'Plasma Rifle', fam: 'PLSG', flash: 'PLSF', fire: ['A', 'B'], dmg: [20, 26], rate: 0.1, mag: 40, auto: true, snd: 'plasma', spread: 0.008, pellets: 1, reload: 0.85, give: 160, shove: 1.2, kick: 5, punch: 0.005, shk: 0.16 },
+  // PLSG B is the cool-down pose at another offset: firing stays on A, the flash alternates (Jacob, Review 4: looked broken)
+  plasma:   { name: 'Plasma Rifle', fam: 'PLSG', flash: 'PLSF', flashL: ['A', 'B'], fire: ['A'], dmg: [20, 26], rate: 0.1, mag: 40, auto: true, snd: 'plasma', spread: 0.008, pellets: 1, reload: 0.85, give: 160, shove: 1.2, kick: 5, punch: 0.005, shk: 0.16 },
 };
 const ORDER = ['pistol', 'shotgun', 'chaingun', 'plasma']; /* the rocket launcher was cut (Jacob, 20 Dec): WP.rocket stays only as the blast profile for barrels and the boss death */
 const PICK = {

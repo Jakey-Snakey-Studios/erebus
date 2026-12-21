@@ -1,5 +1,9 @@
 # Erebus Changelog
 
+## 0.4.2 (Dec 21, 2026): Review 4 Notes
+- Doorways no longer show a strip of the outside: a door's side walls now reach its open height (they stopped at the closed height, leaving a hole beside an open door). This applies to every door in the level.
+- The plasma rifle no longer jitters: it stays on its firing frame and only the muzzle flash alternates.
+
 ## 0.4.1 (Dec 21, 2026): Review 3 Notes
 - Into Nukage Processing: the camera clears the doorway before it turns and stops further into the room, away from the door jamb and the light column that filled the screen.
 - The worm demons are easier: 90 health (was 150), a slower rush, a longer windup you can shoot through, and a softer bite.
