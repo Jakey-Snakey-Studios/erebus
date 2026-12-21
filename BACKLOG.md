@@ -1,5 +1,7 @@
 # Erebus Backlog
 
+**Paused (Jacob, Dec 20, 2026).** Steel Badge is the lead light gun game and is finished to 1.0 first. This game takes no new features until then; only fixes Jacob reports. When it restarts, it gets the shared cabinet layer from Steel Badge (`steel-badge/docs/cabinet-layer.md`: two players, coin/start, attract mode, high scores, calibration) and a locked 1.0 checklist.
+
 ## Now
 - Jacob's playtest of 0.2.0 and his notes in Erebus Review 1 (Visual Editor).
 
