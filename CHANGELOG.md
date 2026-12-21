@@ -1,5 +1,8 @@
 # Erebus Changelog
 
+## 0.5.1 (Dec 21, 2026): Pointer Rule
+- Pointer stays visible on menus; hides only in play once a controller or light gun is used (Jacob, 21 Dec). The stage still hides the pointer under the game's own crosshair while you aim with the mouse.
+
 ## 0.5.0 (Dec 21, 2026): Two New Stages
 - Stage 2, Deep Vault (Freedoom E1M4): the longest ride yet, gate to loading yard to great hall, cells and descent, ending on the lip of a flooded pit against a new boss, The Crawler (Freedoom's spider tank: shoot its two pods, then the turret, then turret and core).
 - Stage 3, Sludge Works (Freedoom E1M3): intake hall, pump room, sludge vats, a catwalk and the control room, ending with The Annihilator (claws, then twin barrels, then the face), who fires rockets you can shoot out of the air.

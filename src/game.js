@@ -1197,8 +1197,10 @@ function updateCut(dt) {
 // ---------- main loop ----------
 let last = performance.now(), acc = 0;
 const STEP = 1 / 60;
+let jcpOn = false;
 function frame(now) {
   requestAnimationFrame(frame);
+  { const jcp = ['move', 'stop', 'boss'].includes(G.state) && !G.paused; if (jcp !== jcpOn) { jcpOn = jcp; window.jssCursor && jssCursor.play(jcp); } }
   let dt = Math.min(0.05, (now - last) / 1000); last = now;
   if (G.manual) return; // QA capture steps the game itself (__dr.step)
   advance(dt);
