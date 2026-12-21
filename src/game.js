@@ -52,12 +52,13 @@ const RINGS = [];
 
 // ---------- weapons ----------
 const WP = {
-  pistol:   { name: 'Pistol', fam: 'PISG', flash: 'PISF', fire: ['B', 'C', 'D'], dmg: [16, 22], rate: 0.13, mag: 12, auto: false, snd: 'pistol', spread: 0, pellets: 1, reload: 0.7 },
+  // the sidearm is a heavy magnum (Jacob, Review 2): six big rounds that drop zombies in one, stagger and shove
+  pistol:   { name: 'Heavy Magnum', fam: 'PISG', flash: 'PISF', fire: ['B', 'C', 'D'], dmg: [40, 50], rate: 0.3, mag: 6, auto: false, snd: 'magnum', spread: 0, pellets: 1, reload: 0.8, shove: 8, big: 1.3, kick: 18, punch: 0.04, shk: 0.45 },
   // Freedoom 2's double-barrel (Jacob, 20 Dec: rework the shotgun): a wide flat blast that staggers and shoves, then break-open, load, close
-  shotgun:  { name: 'Double Shotgun', fam: 'SHT2', flash: 'SHT2', flashL: ['I', 'J'], fire: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'], dmg: [10, 14], rate: 0.58, mag: 8, auto: false, snd: 'dsdshtgn', spread: 0.065, spreadY: 0.022, pellets: 10, reload: 0.85, give: 24, dbl: true, shove: 4 },
-  chaingun: { name: 'Chaingun', fam: 'CHGG', flash: 'CHGF', fire: ['A', 'B'], dmg: [11, 15], rate: 0.085, mag: 60, auto: true, snd: 'chaingun', spread: 0.014, pellets: 1, reload: 0.9, give: 180 },
+  shotgun:  { name: 'Double Shotgun', fam: 'SHT2', flash: 'SHT2', flashL: ['I', 'J'], fire: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'], dmg: [10, 14], rate: 0.58, mag: 8, auto: false, snd: 'dsdshtgn', spread: 0.065, spreadY: 0.022, pellets: 10, reload: 0.85, give: 24, dbl: true, shove: 4, kick: 22, punch: 0.055, shk: 0.75 },
+  chaingun: { name: 'Chaingun', fam: 'CHGG', flash: 'CHGF', fire: ['A', 'B'], dmg: [11, 15], rate: 0.085, mag: 60, auto: true, snd: 'chaingun', spread: 0.014, pellets: 1, reload: 0.9, give: 180, shove: 1.5, kick: 6, punch: 0.007, shk: 0.22 },
   rocket:   { name: 'Rocket Launcher', fam: 'MISG', flash: 'MISF', fire: ['B'], dmg: [110, 130], rate: 0.8, mag: 4, auto: false, snd: 'rocket', spread: 0, pellets: 1, reload: 1.2, give: 12, splash: 150 },
-  plasma:   { name: 'Plasma Rifle', fam: 'PLSG', flash: 'PLSF', fire: ['A', 'B'], dmg: [20, 26], rate: 0.1, mag: 40, auto: true, snd: 'plasma', spread: 0.008, pellets: 1, reload: 0.85, give: 160 },
+  plasma:   { name: 'Plasma Rifle', fam: 'PLSG', flash: 'PLSF', fire: ['A', 'B'], dmg: [20, 26], rate: 0.1, mag: 40, auto: true, snd: 'plasma', spread: 0.008, pellets: 1, reload: 0.85, give: 160, shove: 1.2, kick: 5, punch: 0.005, shk: 0.16 },
 };
 const ORDER = ['pistol', 'shotgun', 'chaingun', 'plasma']; /* the rocket launcher was cut (Jacob, 20 Dec): WP.rocket stays only as the blast profile for barrels and the boss death */
 const PICK = {
@@ -72,7 +73,7 @@ const MON = {
   TROO: { hp: 60, pain: 0.78, speed: 85, walk: 'ABCD', atk: ['E', 'F', 'G'], wind: 0.8, dmg: 10, kind: 'ball', ball: 'BAL1', snd: 'dsfirsht', sight: ['dsbgsit1', 'dsbgsit2'], die: ['dsbgdth1', 'dsbgdth2'], painS: 'dspopain', death: 'IJKLM', gib: 'NOPQRSTU', score: 200, ht: 56, painF: 'H' },
   SARG: { hp: 150, pain: 0.7, speed: 230, walk: 'ABCD', atk: ['E', 'F', 'G'], wind: 0.45, dmg: 12, kind: 'bite', snd: 'dssgtatk', sight: ['dssgtsit'], die: ['dssgtdth'], painS: 'dsdmpain', death: 'IJKLMN', gib: null, score: 300, ht: 56, painF: 'H' },
   SKUL: { hp: 60, pain: 1, speed: 120, walk: 'AB', atk: ['C', 'D'], wind: 0.9, dmg: 10, kind: 'charge', snd: 'dssklatk', sight: ['dssklatk'], die: ['dsfirxpl'], painS: 'dsdmpain', death: 'FGHIJK', gib: null, score: 150, ht: 40, fly: 24, painF: 'E', bright: 1 },
-  BOSS: { hp: 1800, pain: 0.0, speed: 60, walk: 'ABCD', atk: ['E', 'F', 'G'], wind: 1.0, dmg: 12, kind: 'ball', ball: 'BAL7', snd: 'dsfirsht', sight: ['dsbrssit'], die: ['dsbrsdth'], painS: 'dsdmpain', death: 'IJKLMNO', gib: null, score: 5000, ht: 64, painF: 'H', scale: 1.7 },
+  BOSS: { hp: 1800, pain: 0.0, speed: 60, walk: 'ABCD', atk: ['E', 'F', 'G'], wind: 1.15, dmg: 8, kind: 'ball', ball: 'BAL7', snd: 'dsfirsht', sight: ['dsbrssit'], die: ['dsbrsdth'], painS: 'dsdmpain', death: 'IJKLMNO', gib: null, score: 5000, ht: 64, painF: 'H', scale: 1.7 }, // Jacob, Review 2: too hard; fireballs 12 -> 8 damage
 };
 const THING = { 3004: 'POSS', 9: 'SPOS', 3001: 'TROO', 3002: 'SARG', 58: 'SARG', 3006: 'SKUL', 3005: 'TROO' };
 
@@ -103,7 +104,7 @@ const toWorld = (x, y, h) => new THREE.Vector3(x, h * YS, -y);
 
 // ---------- loading ----------
 const SFX = {
-  pistol: 'sfx/pistol.ogg', shotgun: 'sfx/shotgun.ogg', pump: 'sfx/pump.ogg', chaingun: 'sfx/chaingun.ogg', rocket: 'sfx/rocket.ogg',
+  pistol: 'sfx/pistol.ogg', magnum: 'sfx/magnum.ogg', shotgun: 'sfx/shotgun.ogg', pump: 'sfx/pump.ogg', chaingun: 'sfx/chaingun.ogg', rocket: 'sfx/rocket.ogg',
   explode1: 'sfx/explode1.ogg', explode2: 'sfx/explode2.ogg', plasma: 'sfx/plasma.ogg', reload: 'sfx/reload.ogg', empty: 'sfx/empty.ogg', pickup: 'sfx/pickup.ogg',
 };
 for (const n of ['dspistol', 'dsshotgn', 'dsfirsht', 'dsfirxpl', 'dsposit1', 'dsposit2', 'dsposit3', 'dspodth1', 'dspodth2', 'dspodth3', 'dspopain', 'dsbgsit1', 'dsbgsit2',
@@ -156,6 +157,18 @@ function precomputeSpots() {
     cand.sort((a, b) => Math.abs(Math.hypot(a[0] - cx, a[1] - cy) - 480) - Math.abs(Math.hypot(b[0] - cx, b[1] - cy) - 480) + rnd(-160, 160));
     st.points = [];
     for (const c of cand) if (st.points.every(p => Math.hypot(p[0] - c[0], p[1] - c[1]) > 72)) st.points.push(c);
+    // where each spot's monster walks in from: out of the stop's sight (behind cover, round a corner), a clear walk away
+    // (Jacob, Review 2: monsters came out of nowhere when they all teleported into the open)
+    for (const p of st.points) {
+      const fp = L.floorAt(p[0], p[1]) ?? 0;
+      for (let k = 0; k < 70 && !p.entry; k++) { // nearest cover first: short walk-ins
+        const a = rnd(0, Math.PI * 2), d = rnd(70, 60 + k * 4), x = p[0] + Math.cos(a) * d, y = p[1] + Math.sin(a) * d, sx = L.sectorAt(x, y), fx = L.floorAt(x, y);
+        if (!sx || fx == null || Math.abs(fx - fp) > 24 || sx.ceil - sx.floor < 64 || L.liftAt(x, y) || L.doors.some(dd => dd.sec === sx.i)) continue;
+        if (BLOCK.some(b => distSeg(x, y, b) < 24) || !clearLine(x, y, p[0], p[1]) || Math.hypot(x - cx, y - cy) < 200) continue;
+        const offView = Math.abs(angDiff(Math.atan2(y - cy, x - cx), lookA)) > 0.92; // past the edge of the screen
+        if (offView || (!visibleFromPt(eye, x, y, fx + 30, true) && !visibleFromPt(eye, x, y, fx + 50, true))) p.entry = [x, y];
+      }
+    }
     // doors in view: spawn inside, step out to a spot just in front
     st.doorPts = [];
     for (const d of L.doors) {
@@ -194,6 +207,8 @@ function legCurve(pts) {
 }
 function beginLeg() {
   const leg = G.legs[G.leg]; if (!leg) return;
+  // a cut leg starts somewhere new: the screen came up black, so place the camera there and fade in
+  if (leg.cut) { placeCamera(leg.cut, leg.pts[0]); G.fadeIn = 0.5; }
   G.curve = legCurve(leg.pts); G.len = G.curve.getLength(); G.s = 0; G.stop = null;
   G.legSpeed = leg.stop.speed || 175;
   G.state = 'move';
@@ -204,12 +219,14 @@ function arriveStop() {
   if (st.caption) say(st.caption, 2.2);
   if (st.lift) { const lf = G.L.liftAt(G.pos.x, G.pos.y); if (lf) { lf.target = 0; audio.play('dspstart', { vol: 0.8 }); G.liftRide = lf; } }
   // the wave spawns on valid spots found for this stop (precomputed at load), some bursting out of doors
-  const pts = st.points.slice(0, Math.max(8, st.wave.length + 2)).sort(() => Math.random() - 0.5).concat(st.points.slice(Math.max(8, st.wave.length + 2))), doors = st.doorPts.slice();
+  // spots a monster can walk into from cover come first; teleporting in is the fallback
+  const shuf = a => a.sort(() => Math.random() - 0.5);
+  const pts = shuf(st.points.filter(p => p.entry)).concat(shuf(st.points.filter(p => !p.entry))), doors = st.doorPts.slice();
   st.queue = st.wave.map((type, i) => {
     const useDoor = doors.length && (i % 3 === 1 || (i === 0 && Math.random() < 0.5));
     const d = useDoor ? doors[i % doors.length] : null;
     const p = d ? [d.x, d.y] : pts[i % Math.max(1, pts.length)] || [st.look[0], st.look[1]];
-    return { type, x: p[0], y: p[1], door: d, t: 0.4 + i * rnd(0.55, 0.9) };
+    return { type, x: p[0], y: p[1], door: d, entry: d ? null : p.entry, t: 0.4 + i * rnd(0.55, 0.9) };
   });
   if (window.__qa) console.warn(`stop ${st.id}: ${st.points.length} spots, ${st.doorPts.length} doors`);
   st.spawned = 0;
@@ -232,6 +249,8 @@ function nextLeg() {
     G.route = route; G.legs = G.legs.slice(0, G.leg + 1).concat(G.stage.routes[route]);
     G.branch = null;
   }
+  // a leg that cuts to a new place fades the screen out first
+  if (G.legs[G.leg + 1]?.cut) { G.state = 'fade'; G.fadeT = 0; return; }
   G.leg++; beginLeg();
 }
 function updateRail(dt) {
@@ -272,6 +291,8 @@ function updateRail(dt) {
       if (q.door) { // bursts out of a doorway: the door opens, then it steps out
         const d = q.door.d; if (!d.target) { d.target = 1; audio.play('dsdoropn', { vol: 0.9, pan: panOf(q.x, q.y) }); }
         const e = spawnMonster(q.type, q.door.ix, q.door.iy, 0, false); e.t = -0.55; e.tx = q.x; e.ty = q.y; e.doorOut = true; e.doorRef = d;
+      } else if (q.entry) { // steps in from cover to its spot
+        const e = spawnMonster(q.type, q.entry[0], q.entry[1], 0, false); e.t = -0.05; e.tx = q.x; e.ty = q.y; e.doorOut = true;
       } else spawnMonster(q.type, q.x, q.y, 0, true);
       break;
     }
@@ -354,8 +375,8 @@ function updateMonsters(dt) {
       e.painT -= dt; letter = D.painF || 'G';
     } else if (e.state === 'walk') {
       const dx = e.tx - e.x, dy = e.ty - e.y, d = Math.hypot(dx, dy);
-      if (d < 6 || e.t > 3) { e.state = 'aim'; e.t = 0; }
-      else { const st = Math.min(d, D.speed * dt); e.x += dx / d * st; e.y += dy / d * st; e.ang = Math.atan2(dy, dx); }
+      if (d < 6 || e.t > (e.doorOut ? 6 : 3)) { e.state = 'aim'; e.t = 0; } // walking in from cover takes longer
+      else { const st = Math.min(d, D.speed * (e.doorOut ? 1.8 : 1) * dt); e.x += dx / d * st; e.y += dy / d * st; e.ang = Math.atan2(dy, dx); }
       letter = D.walk[Math.floor(e.anim * 6) % D.walk.length];
     } else if (e.state === 'aim') {
       e.ang = Math.atan2(G.pos.y - e.y, G.pos.x - e.x);
@@ -440,7 +461,7 @@ function attack(e) {
   if (D.kind === 'hitscan') { flashLight(e.x, e.y, fl + 40, 1.2, 0.9, 0.5, 240, 0.08); hurt(D.dmg + Math.floor(rnd(0, 4)), e); }
   else if (D.kind === 'bite') { audio.play('dsclaw', { vol: 0.9 }); hurt(D.dmg, e); e.cool = 0.9; e.state = 'aim'; }
   else if (D.kind === 'ball') {
-    const n = e.type === 'BOSS' ? (G.bossObj.phase >= 2 ? 3 : 2) : 1;
+    const n = e.type === 'BOSS' ? (G.bossObj.phase >= 2 ? 2 : 1) : 1;
     for (let k = 0; k < n; k++) launch(e, D.ball, k, n);
   } else if (D.kind === 'charge') { e.state = 'charge'; }
 }
@@ -524,9 +545,9 @@ function fire() {
   const P = WP[G.wpn];
   if (G.mag[G.wpn] <= 0) { audio.play('empty', { vol: 0.6 }); startReload(); return; }
   G.mag[G.wpn]--; G.fireT = P.rate; G.flashT = 0.09; G.kick = 1; G.shots++;
-  audio.play(P.snd, { vol: G.wpn === 'chaingun' ? 0.75 : 0.95, jitter: 0.05 });
+  audio.play(P.snd, { vol: G.wpn === 'chaingun' ? 0.75 : 1, jitter: 0.04 });
   if (P.dbl) { const w = G.wpn; [['dsdbopn', 0.3], ['dsdbload', 0.5], ['dsdbcls', 0.8]].forEach(([n, k]) => setTimeout(() => G.wpn === w && audio.play(n, { vol: 0.7 }), P.rate * k * 1000)); }
-  G.shake = Math.max(G.shake, G.wpn === 'shotgun' ? 0.7 : G.wpn === 'rocket' ? 0.6 : 0.18);
+  G.shake = Math.max(G.shake, P.shk ?? 0.18); G.punch = Math.min(0.12, (G.punch || 0) + (P.punch || 0)); // recoil: the view kicks up and settles
   flashLight(G.pos.x + Math.cos(G.yaw) * 30, G.pos.y + Math.sin(G.yaw) * 30, G.eye, 1.4, 1.1, 0.7, 420, 0.07);
   let hitAny = false;
   for (let k = 0; k < P.pellets; k++) {
@@ -566,7 +587,7 @@ function resolveShot(sx, sy, P) {
     damageMon(o, rnd(...P.dmg), best.h, P);
     // the double-barrel staggers and shoves: every pellet pushes it back a little and breaks its windup
     if (P.shove && o.alive && o.type !== 'BOSS') {
-      o.painT = Math.max(o.painT, 0.28); if (o.state === 'wind') { o.state = 'aim'; o.cool = rnd(0.7, 1.2); }
+      if (P.shove >= 4) { o.painT = Math.max(o.painT, 0.28); if (o.state === 'wind') { o.state = 'aim'; o.cool = rnd(0.7, 1.2); } } // heavy guns stagger; light ones only nudge
       const a = Math.atan2(o.y - G.pos.y, o.x - G.pos.x), nx = o.x + Math.cos(a) * P.shove, ny = o.y + Math.sin(a) * P.shove;
       if (clearLine(o.x, o.y, nx, ny) && !BLOCK.some(b => distSeg(nx, ny, b) < 20) && Math.abs((G.L.floorAt(nx, ny) ?? -1e4) - (G.L.floorAt(o.x, o.y) ?? 0)) <= 24) { o.x = nx; o.y = ny; o.tx = nx; o.ty = ny; }
     }
@@ -679,6 +700,13 @@ function say(t, dur, sub) { if (sub) { G.sub = t; G.subT = dur; } else { G.msg =
 // ---------- boss: The Warden (Freedoom's armoured skull knight) ----------
 // Weak points sit on the sprite in its own pixels: the two green shoulder pods, then the skull.
 const WEAK = [[{ x: 0.16, y: 0.28, r: 0.13 }, { x: 0.84, y: 0.28, r: 0.13 }], [{ x: 0.5, y: 0.1, r: 0.13 }], [{ x: 0.5, y: 0.1, r: 0.12 }, { x: 0.5, y: 0.42, r: 0.13 }]];
+// weak points are placed on the standing frame (A1), so they stay pinned to his body while other frames change size
+function weakWorld(e, w) {
+  const [, , fw, fh, lo, to] = SPR.fam.BOSS.map['A1'].r, sc = e.D.scale, fl = G.L.floorAt(e.x, e.y) ?? 0;
+  const right = new THREE.Vector3(1, 0, 0).applyAxisAngle(new THREE.Vector3(0, 1, 0), G.yaw - Math.PI / 2);
+  return toWorld(e.x, e.y, fl + e.z + (to - w.y * fh) * sc).addScaledVector(right, (-lo + w.x * fw) * sc);
+}
+const weakRad = (e, w) => w.r * SPR.fam.BOSS.map['A1'].r[2] * e.D.scale;
 function startBoss() {
   const B = G.stage.boss; audio.song('boss', 'music/boss.mp3');
   say(B.caption, 3); G.state = 'boss';
@@ -692,11 +720,10 @@ function startBoss() {
 function bossHit(e, dmg, h, P, blast) {
   const BO = G.bossObj; if (!BO || BO.trans > 0) return;
   let weak = null;
-  if (h) for (const w of BO.weak) if (w.hp > 0 && Math.hypot(h.px / h.w - w.x, (h.py / h.h - w.y) * h.h / h.w) < w.r) weak = w;
+  if (h) for (const w of BO.weak) if (w.hp > 0) { const c = weakWorld(e, w); if (Math.hypot(h.point.x - c.x, (h.point.y - c.y) / YS, h.point.z - c.z) < weakRad(e, w) * 1.15) weak = w; }
   const d = weak ? dmg * 1.0 : dmg * 0.12 * (blast ? 2 : 1);
   if (weak) { weak.hp -= d; weak.flash = 1; audio.play('dsmetal', { vol: 0.5, rate: 0.8 }); if (weak.hp <= 0) { audio.play('dsbarexp', { vol: 1 }); G.shake = 1; for (let k = 0; k < 10; k++) gib(e.x, e.y, (G.L.floorAt(e.x, e.y) ?? 0) + 90, false); score(800, true); } }
-  else e.flash = 0.6;
-  BO.hp -= d; e.flash = Math.max(e.flash, weak ? 1 : 0.5); G.hitstop = Math.max(G.hitstop, 0.02);
+  BO.hp -= d; e.flash = Math.max(e.flash, weak ? 0.45 : 0.18); // a light, short tint: a full one kept him pink all fight G.hitstop = Math.max(G.hitstop, 0.02);
   if (BO.weak.every(w => w.hp <= 0)) nextBossPhase();
 }
 function nextBossPhase() {
@@ -707,7 +734,7 @@ function nextBossPhase() {
   BO.weak = WEAK[BO.phase].map(w => ({ ...w, hp: B.hp[BO.phase] / WEAK[BO.phase].length }));
   const sp = B.spots[BO.phase % B.spots.length]; BO.e.tx = sp[0]; BO.e.ty = sp[1]; BO.e.state = 'walk'; BO.e.t = -1;
   // lost souls join from phase two
-  for (let k = 0; k < (BO.phase === 1 ? 2 : 3); k++) setTimeout(() => { if (G.bossObj) spawnMonster('SKUL', sp[0] + rnd(-160, 160), sp[1] + rnd(-160, 160), 0, true); }, 900 + k * 700);
+  for (let k = 0; k < (BO.phase === 1 ? 1 : 2); k++) setTimeout(() => { if (G.bossObj) spawnMonster('SKUL', sp[0] + rnd(-160, 160), sp[1] + rnd(-160, 160), 0, true); }, 900 + k * 700);
 }
 function bossDeath() {
   const BO = G.bossObj, e = BO.e; e.alive = false; e.deadT = 0; G.kills++;
@@ -750,7 +777,7 @@ function resetRun() {
   for (const a of [EN, PR, FX, PK, GIB, ROCK]) { for (const o of a) o.b && o.b.dispose(); a.length = 0; }
   for (const d of G.L.doors) { d.target = 0; d.h = 0; d.group.position.y = 0; }
   for (const t of G.L.lifts) { t.y = t.target = t.low - t.top; t.group.position.y = t.y; }
-  Object.assign(G, { hp: 100, score: 0, combo: 1, comboT: 0, kills: 0, shots: 0, hits: 0, taken: 0, route: '', weapons: ['pistol'], wpn: 'pistol', ammo: { pistol: 0 }, mag: { pistol: 12 },
+  Object.assign(G, { hp: 100, score: 0, combo: 1, comboT: 0, kills: 0, shots: 0, hits: 0, taken: 0, route: '', weapons: ['pistol'], wpn: 'pistol', ammo: { pistol: 0 }, mag: { pistol: 6 },
     reloadT: 0, fireT: 0, clearSaid: false, queued: 0, bossObj: null, slow: 1, branch: null, branchTaken: false, liftRide: null, continues: 0 });
   G.legs = G.stage.legs.slice(); G.leg = 0;
   placeCamera(G.stage.start, G.stage.startLook);
@@ -775,7 +802,7 @@ function tally() {
   const rank = pts > 26000 ? 'S' : pts > 19000 ? 'A' : pts > 13000 ? 'B' : pts > 8000 ? 'C' : 'D';
   const best = Math.max(+(localStorage.getItem('erebus.best') || 0), pts); localStorage.setItem('erebus.best', best);
   $('tallyRows').innerHTML = [
-    ['Route', G.route === 'north' ? 'North (Column Hall)' : 'South (Reactor Bay)'], ['Kills', G.kills], ['Accuracy', Math.round(acc * 100) + '%'],
+    ['Kills', G.kills], ['Accuracy', Math.round(acc * 100) + '%'],
     ['Damage Taken', G.taken], ['Continues', G.continues], ['Score', pts.toLocaleString()], ['Best', best.toLocaleString()],
   ].map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join('');
   $('rank').textContent = rank; $('tally').classList.add('on'); G.state = 'tally';
@@ -796,8 +823,8 @@ function botThink(dt) {
   const proj = (v) => { const p = v.clone().project(cam); return p.z < 1 && Math.abs(p.x) < 0.95 && Math.abs(p.y) < 0.95 ? { x: (p.x + 1) / 2, y: (1 - p.y) / 2 } : null; };
   for (const p of PR) if (p.alive) { const s = proj(toWorld(p.x, p.y, p.h - 4)); if (s) { const v = 1000 - Math.hypot(p.x - G.pos.x, p.y - G.pos.y); if (v > sc) { sc = v; tgt = s; } } }
   if (G.bossObj && G.bossObj.e.alive && !tgt) {
-    const e = G.bossObj.e, w = G.bossObj.weak.find(w => w.hp > 0), f = e.b.cur;
-    if (w && f) { const [, , fw, fh, lo, to] = f.r, s = e.D.scale; const wp = toWorld(e.x, e.y, (G.L.floorAt(e.x, e.y) ?? 0) + (to - w.y * fh) * s); const off = (-lo + w.x * fw) * s; wp.x += Math.cos(G.yaw - Math.PI / 2 + Math.PI) * 0 + -Math.sin(G.yaw) * 0; const right = new THREE.Vector3(1, 0, 0).applyAxisAngle(new THREE.Vector3(0, 1, 0), G.yaw - Math.PI / 2); wp.addScaledVector(right, off); tgt = proj(wp); }
+    const e = G.bossObj.e, w = G.bossObj.weak.find(w => w.hp > 0);
+    if (w) tgt = proj(weakWorld(e, w));
   }
   for (const e of EN) if (e.alive && e.type !== 'BOSS' && e.state !== 'appear') {
     const fl = G.L.floorAt(e.x, e.y) ?? 0; const s = proj(toWorld(e.x, e.y, fl + e.z + e.D.ht * 0.6)); if (!s) continue;
@@ -867,7 +894,7 @@ function drawWeapon(s) {
   if (!SET.gun || !['move', 'stop', 'boss', 'won', 'intro'].includes(G.state)) return;
   const P = WP[G.wpn], F = SPR.fam[P.fam], FF = SPR.fam[P.flash]; if (!F) return;
   // 320x200 screen space, 4:3 area centred; the gun drifts toward the aim point
-  const sx = H / 200 * 0.72, sy = sx; const ox = W / 2 - 160 * sx + (G.mouse.x - 0.5) * W * 0.2;
+  const sx = H / 200 * 0.72 * (P.big || 1), sy = sx; const ox = W / 2 - 160 * sx + (G.mouse.x - 0.5) * W * 0.2;
   let dy = 0;
   if (G.swapT > 0) dy = Math.min(1, G.swapT / 0.18) * 90;
   if (G.reloadT > 0) { const k = 1 - G.reloadT / P.reload; dy = Math.sin(Math.min(1, k) * Math.PI) * 70; }
@@ -876,7 +903,7 @@ function drawWeapon(s) {
   const firing = G.fireT > 0 && t < 1;
   const letter = firing ? P.fire[Math.min(P.fire.length - 1, Math.floor(t * P.fire.length))] : 'A';
   const fr = F.map[letter + '0'] || F.map['A0']; if (!fr) return;
-  const draw = (Fam, f, extraY = 0) => { const [x, y, w, h, lo, to] = f.r; hx.drawImage(Fam.img, x, y, w, h, ox + (1 - lo) * sx + Math.sin(G.time * 3.5) * 3 * (G.state === 'move'), (32 - to + dy + bob + extraY + G.kick * 6) * sy + (H - 200 * sy), w * sx, h * sy); };
+  const draw = (Fam, f, extraY = 0) => { const [x, y, w, h, lo, to] = f.r; hx.drawImage(Fam.img, x, y, w, h, ox + (1 - lo) * sx + Math.sin(G.time * 3.5) * 3 * (G.state === 'move'), (32 - to + dy + bob + extraY + G.kick * (P.kick || 6)) * sy + (H - 200 * sy), w * sx, h * sy); };
   if (G.flashT > 0 && FF) { const fl = P.flashL ? P.flashL[G.flashT > 0.045 ? 0 : 1] : G.wpn === 'rocket' ? 'ABCD'[Math.floor((0.09 - G.flashT) / 0.09 * 3)] || 'A' : 'A'; const ff = FF.map[fl + '0'] || FF.map['A0']; if (ff) draw(FF, ff); }
   draw(F, fr);
 }
@@ -900,11 +927,9 @@ function drawHud(dt) {
   // boss weak points
   const BO = G.bossObj;
   if (BO && BO.e.alive && BO.e.b.cur && !(BO.trans > 0)) {
-    const e = BO.e, [, , fw, fh, lo, to] = e.b.cur.r, sc = e.D.scale, fl = G.L.floorAt(e.x, e.y) ?? 0;
-    const right = new THREE.Vector3(1, 0, 0).applyAxisAngle(new THREE.Vector3(0, 1, 0), G.yaw - Math.PI / 2);
+    const e = BO.e;
     for (const w of BO.weak) if (w.hp > 0) {
-      const wp = toWorld(e.x, e.y, fl + (to - w.y * fh) * sc); wp.addScaledVector(right, (-lo + w.x * fw) * sc);
-      const p = wp.project(cam); if (p.z > 1) continue;
+      const p = weakWorld(e, w).project(cam); if (p.z > 1) continue;
       const x = (p.x + 1) / 2 * W, y = (1 - p.y) / 2 * H, pulse = 0.5 + 0.5 * Math.sin(G.time * 8);
       hx.strokeStyle = `rgba(120,255,90,${0.55 + pulse * 0.4})`; hx.lineWidth = 3;
       const rr = H * 0.035 + pulse * 4; hx.beginPath(); hx.arc(x, y, rr, 0, Math.PI * 2); hx.stroke();
@@ -978,6 +1003,8 @@ function drawHud(dt) {
   hx.textAlign = 'left'; hx.font = `800 ${Math.round(H * 0.028)}px "Saira Condensed"`;
   ORDER.forEach((w, i) => { const own = G.weapons.includes(w); hx.fillStyle = w === G.wpn ? '#ffd23c' : own ? '#bba57a' : 'rgba(255,255,255,0.14)'; hx.fillText(String(i + 1), pad + i * H * 0.034, pad + H * 0.03); });
   drawMsgs();
+  const fa = G.state === 'fade' ? Math.min(1, G.fadeT / 0.4) : Math.max(0, (G.fadeIn || 0) / 0.5);
+  if (fa > 0) { hx.fillStyle = `rgba(0,0,0,${fa})`; hx.fillRect(0, 0, W, H); }
 }
 function drawBars() {
   const b = CUT.bars * H * 0.11; hx.fillStyle = '#000'; hx.fillRect(0, 0, W, b); hx.fillRect(0, H - b, W, b);
@@ -1130,6 +1157,8 @@ function tick(dt) {
     G.pos.set(-120, 300); G.eye = 72; G.wantYaw = Math.sin(G.titleT * 0.12) * 0.55; G.wantPitch = 0.04;
   }
   if (G.state === 'intro') { G.introT += dt; if (G.introT > 1.4) beginLeg(); }
+  if (G.state === 'fade') { G.fadeT += dt; if (G.fadeT >= 0.4) { G.leg++; beginLeg(); } }
+  if (G.fadeIn > 0) G.fadeIn -= dt;
   if (['move', 'stop'].includes(G.state)) updateRail(dt);
   if (G.state === 'boss') { updateRail(dt); updateBoss(dt); }
   if (G.state === 'won') { G.wonT += dt; if (G.wonT > 1.8 && !G.clearSaid) { G.clearSaid = true; if (JK.ready) startCut('end'); else say('Stage Clear', 3.5); } if (G.wonT > 5.5 && !JK.ready) tally(); }
@@ -1138,7 +1167,7 @@ function tick(dt) {
   L.update(dt, G.time);
   // weapon timers run on real time so hit-stop and slow motion never delay the next shot
   const wdt = G.realDt ?? dt;
-  G.fireT = Math.max(0, G.fireT - wdt); G.flashT = Math.max(0, G.flashT - wdt); G.kick = Math.max(0, G.kick - wdt * 8); G.hitMark = Math.max(0, (G.hitMark || 0) - wdt);
+  G.fireT = Math.max(0, G.fireT - wdt); G.flashT = Math.max(0, G.flashT - wdt); G.kick = Math.max(0, G.kick - wdt * 8); G.punch = damp(G.punch || 0, 0, 9, wdt); G.hitMark = Math.max(0, (G.hitMark || 0) - wdt);
   if (G.swapT > 0) G.swapT -= wdt;
   if (G.reloadT > 0) { G.reloadT -= wdt; if (G.reloadT <= 0) finishReload(); }
   if (G.queued > 0) { G.queued -= wdt; if (G.fireT <= 0 && G.swapT <= 0 && G.reloadT <= 0) fire(); }
@@ -1156,7 +1185,7 @@ function tick(dt) {
   const sh = G.shake * G.shake * 6;
   cam.position.set(G.pos.x + rnd(-1, 1) * sh, G.eye * YS + rnd(-1, 1) * sh + (G.state === 'move' ? Math.sin(G.time * 7) * 1.5 : 0), -G.pos.y);
   if (G.state === 'dead') cam.position.y -= Math.min(1, G.deadT * 1.5) * 26;
-  cam.rotation.set(G.pitch, G.yaw - Math.PI / 2, G.state === 'dead' ? Math.min(1, G.deadT) * 0.5 : 0);
+  cam.rotation.set(G.pitch + (G.punch || 0), G.yaw - Math.PI / 2, G.state === 'dead' ? Math.min(1, G.deadT) * 0.5 : 0);
   cam.updateMatrixWorld();
   L.sky.position.copy(cam.position);
 }
@@ -1165,6 +1194,6 @@ requestAnimationFrame(frame);
 
 // QA hooks
 window.__dr = { G, EN, PR, PK, cam,  startGame, step: dt => advance(dt), canvas, hud: () => hx.canvas, BLOCK: () => BLOCK, distSeg, visibleFromPt, MON, bot: on => { G.bot = on; }, WP, giveWeapon, tally, JK, CUT,
-  testBoss: () => { audio.init(); resetRun(); hideMenus(); G.legs = [G.stage.routes.south[3]]; G.leg = 0; G.pos.set(1450, 900); G.eye = (G.L.floorAt(1450, 900) ?? 0) + EYE; arriveStop(); },
+  testBoss: () => { audio.init(); resetRun(); hideMenus(); G.legs = [G.stage.legs[G.stage.legs.length - 1]]; G.leg = 0; G.pos.set(1450, 900); G.eye = (G.L.floorAt(1450, 900) ?? 0) + EYE; arriveStop(); },
   testEnd: () => { const e = G.bossObj && G.bossObj.e; if (e) { G.bossObj.weak.forEach(w => w.hp = 0); G.bossObj.phase = G.stage.boss.hp.length - 1; nextBossPhase(); } } };
 boot().catch(e => { console.error(e); $('loading').textContent = 'Load Error: ' + e.message; });

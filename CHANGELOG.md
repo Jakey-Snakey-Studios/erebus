@@ -1,5 +1,13 @@
 # Erebus Changelog
 
+## 0.4.0 (Dec 21, 2026): Review 2 Notes
+- One route for now: the north rooms of E1M1 can only be reached by vaulting a window ledge, so the branch and the "lock" are gone. Branching returns in Stage 2 at a real door in view.
+- No more window jumps: the reactor bay fades to black and the ride picks up in the crater on the way to the arena.
+- Monsters walk in from cover or from the edge of the screen instead of teleporting into the open; teleporting in is only the fallback.
+- The pistol is now a Heavy Magnum: six rounds that drop zombies in one, stagger and shove, with a heavier recorded .44 shot.
+- More kick on every gun: the view punches up and settles, the gun jumps, and the shake is sized per gun.
+- The Warden is easier: less health (300, 300, 420), weaker and slower fireballs, fewer in a volley, fewer lost souls. His weak-point rings stay pinned to his body, and the hit tint is light and short (he no longer stays pink).
+
 ## 0.3.0 (Dec 21, 2026): Review 1 Notes
 - New shotgun: the Double Shotgun (Freedoom 2's double-barrel) replaces the pump gun. Ten pellets in a wide flat blast that staggers and shoves enemies back, with a break-open, load and close cycle after every shot.
 - New HUD: two tight plates. Left: face, health and a health bar. Right: the magazine as bullets (a segmented bar for the big guns) that refill as you reload, with reserve ammo and the gun's name.
