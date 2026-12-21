@@ -310,7 +310,15 @@ function buildLevel(m, sizes, base) {
   function floorAt(x, y) { const s = sectorAt(x, y); if (!s) return null; const t = liftBySec.get(s.i); return s.floor + (t ? t.y : 0); }
   const liftAt = (x, y) => { const s = sectorAt(x, y); return s ? liftBySec.get(s.i) : null; };
   const collide = [groups.static, groups.mid, ...doors.map(d => d.group), ...lifts.map(t => t.group)];
-  return { root, sky, SEC, doors, lifts, sectorAt, floorAt, liftAt, update, doorOpen, collide, things: m.t, map: m };
+  // free this level's GPU memory when the next stage loads (sprites belong to sprites.js and stay)
+  function dispose() {
+    const own = new Set([...Object.values(matCache), sky.material]);
+    for (const o of [root, sky]) o.traverse(n => { if (n.geometry && (n.material && own.has(n.material) || n === sky)) n.geometry.dispose(); });
+    for (const mt of own) mt.dispose();
+    for (const t of Object.values(texCache)) t.dispose();
+    for (const a of anims) for (const t of a.frames) t.dispose();
+  }
+  return { root, sky, SEC, doors, lifts, sectorAt, floorAt, liftAt, update, doorOpen, collide, things: m.t, map: m, dispose };
 }
 
 function sectorLoops(m, nsec) {

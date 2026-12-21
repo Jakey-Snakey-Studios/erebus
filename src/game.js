@@ -4,6 +4,9 @@ import { loadLevel, YS, lights, globalU } from './level.js';
 import { SPR, loadSprites, Billboard } from './sprites.js';
 import { audio } from './audio.js';
 import { STAGE1 } from './stage1.js';
+import { STAGE2 } from './stage2.js';
+import { STAGE3 } from './stage3.js';
+const STAGES = [STAGE1, STAGE2, STAGE3];
 import { JK, loadJakey, play as jkPlay, place as jkPlace, headPos, update as jkUpdate, clipLen } from './jakey.js';
 
 const FD = 'assets/fd';
@@ -36,7 +39,7 @@ const saveSet = () => localStorage.setItem('erebus.set', JSON.stringify(SET));
 
 // ---------- state ----------
 const G = {
-  state: 'load', time: 0, stage: STAGE1, L: null, legs: [], leg: 0, curve: null, s: 0, len: 0, stop: null, stopT: 0,
+  state: 'load', time: 0, stage: STAGE1, stageI: 0, L: null, legs: [], leg: 0, curve: null, s: 0, len: 0, stop: null, stopT: 0,
   pos: new THREE.Vector2(), eye: 0, yaw: 0, pitch: 0, wantYaw: 0, wantPitch: 0, shake: 0, kick: 0,
   hp: 100, score: 0, combo: 1, comboT: 0, kills: 0, shots: 0, hits: 0, taken: 0, route: '', continues: 0,
   weapons: ['pistol'], wpn: 'pistol', ammo: {}, mag: {}, reloadT: 0, fireT: 0, trigger: false, swapT: 0,
@@ -69,13 +72,19 @@ const PICK = {
 
 // ---------- monsters ----------
 const MON = {
+  // cacodemon-style floater from Freedoom: slow, tough, spits blue fireballs you can shoot down
+  HEAD: { hp: 150, pain: 0.5, speed: 60, walk: 'A', atk: ['B', 'C', 'D'], wind: 0.95, dmg: 10, kind: 'ball', ball: 'BAL2', snd: 'dsfirsht', sight: ['dscacsit'], die: ['dscacdth'], painS: 'dsdmpain', death: 'GHIJKL', gib: null, score: 400, ht: 56, fly: 36, painF: 'E' },
+  // Stage 2 boss: Freedoom's spider tank, a chaingun spray behind a long wind-up ring
+  SPID: { hp: 3000, pain: 0, speed: 55, walk: 'ABCDEF', atk: ['G', 'H'], wind: 1.2, dmg: 9, kind: 'hitscan', snd: 'dsshotgn', sight: ['dsspisit'], die: ['dsspidth'], painS: 'dsdmpain', death: 'JKLMNOPQRS', gib: null, score: 6000, boss: 1, ht: 100, painF: 'I', scale: 1.3 },
+  // Stage 3 boss: Freedoom's annihilator (sized to fit the low E1M3 vault), rockets you can shoot out of the air
+  CYBR: { hp: 4000, pain: 0, speed: 55, walk: 'ABCD', atk: ['E', 'F'], wind: 1.15, dmg: 10, kind: 'ball', ball: 'MISL', snd: 'dsrlaunc', sight: ['dscybsit'], die: ['dscybdth'], painS: 'dsdmpain', death: 'HIJKLMNOP', gib: null, score: 8000, boss: 1, ht: 110, painF: 'G', scale: 1.1 },
   POSS: { hp: 20, pain: 0.78, speed: 70, walk: 'ABCD', atk: ['E', 'F'], wind: 1.05, dmg: 6, kind: 'hitscan', snd: 'dspistol', sight: ['dsposit1', 'dsposit2', 'dsposit3'], die: ['dspodth1', 'dspodth2', 'dspodth3'], painS: 'dspopain', death: 'HIJKL', gib: 'MNOPQRSTU', score: 100, ht: 56 },
   SPOS: { hp: 30, pain: 0.67, speed: 70, walk: 'ABCD', atk: ['E', 'F'], wind: 1.15, dmg: 10, kind: 'hitscan', snd: 'dsshotgn', sight: ['dsposit2'], die: ['dspodth2'], painS: 'dspopain', death: 'HIJKL', gib: 'MNOPQRSTU', score: 150, ht: 56 },
   TROO: { hp: 60, pain: 0.78, speed: 85, walk: 'ABCD', atk: ['E', 'F', 'G'], wind: 0.8, dmg: 10, kind: 'ball', ball: 'BAL1', snd: 'dsfirsht', sight: ['dsbgsit1', 'dsbgsit2'], die: ['dsbgdth1', 'dsbgdth2'], painS: 'dspopain', death: 'IJKLM', gib: 'NOPQRSTU', score: 200, ht: 56, painF: 'H' },
   // the pink worm demon (Jacob, Review 3: too hard): less health, slower rush, a readable windup, a softer bite
   SARG: { hp: 90, pain: 0.85, speed: 160, walk: 'ABCD', atk: ['E', 'F', 'G'], wind: 0.7, dmg: 7, kind: 'bite', snd: 'dssgtatk', sight: ['dssgtsit'], die: ['dssgtdth'], painS: 'dsdmpain', death: 'IJKLMN', gib: null, score: 300, ht: 56, painF: 'H' },
   SKUL: { hp: 60, pain: 1, speed: 120, walk: 'AB', atk: ['C', 'D'], wind: 0.9, dmg: 10, kind: 'charge', snd: 'dssklatk', sight: ['dssklatk'], die: ['dsfirxpl'], painS: 'dsdmpain', death: 'FGHIJK', gib: null, score: 150, ht: 40, fly: 24, painF: 'E', bright: 1 },
-  BOSS: { hp: 1800, pain: 0.0, speed: 60, walk: 'ABCD', atk: ['E', 'F', 'G'], wind: 1.15, dmg: 8, kind: 'ball', ball: 'BAL7', snd: 'dsfirsht', sight: ['dsbrssit'], die: ['dsbrsdth'], painS: 'dsdmpain', death: 'IJKLMNO', gib: null, score: 5000, ht: 64, painF: 'H', scale: 1.7 }, // Jacob, Review 2: too hard; fireballs 12 -> 8 damage
+  BOSS: { hp: 1800, pain: 0.0, speed: 60, walk: 'ABCD', atk: ['E', 'F', 'G'], wind: 1.15, dmg: 8, kind: 'ball', ball: 'BAL7', snd: 'dsfirsht', sight: ['dsbrssit'], die: ['dsbrsdth'], painS: 'dsdmpain', death: 'IJKLMNO', gib: null, score: 5000, boss: 1, ht: 64, painF: 'H', scale: 1.7 }, // Jacob, Review 2: too hard; fireballs 12 -> 8 damage
 };
 const THING = { 3004: 'POSS', 9: 'SPOS', 3001: 'TROO', 3002: 'SARG', 58: 'SARG', 3006: 'SKUL', 3005: 'TROO' };
 
@@ -111,23 +120,45 @@ const SFX = {
 };
 for (const n of ['dspistol', 'dsshotgn', 'dsfirsht', 'dsfirxpl', 'dsposit1', 'dsposit2', 'dsposit3', 'dspodth1', 'dspodth2', 'dspodth3', 'dspopain', 'dsbgsit1', 'dsbgsit2',
   'dsbgdth1', 'dsbgdth2', 'dssgtatk', 'dssgtsit', 'dssgtdth', 'dsdmpain', 'dssklatk', 'dsbrssit', 'dsbrsdth', 'dsplpain', 'dspldeth', 'dsitemup', 'dswpnup', 'dsdoropn',
-  'dsdorcls', 'dspstart', 'dspstop', 'dsbarexp', 'dstelept', 'dsslop', 'dsoof', 'dsclaw', 'dsposact', 'dsbgact', 'dsdmact', 'dsswtchn', 'dsrxplod', 'dsgetpow', 'dscybsit', 'dsmetal', 'dsdshtgn', 'dsdbopn', 'dsdbload', 'dsdbcls'])
+  'dsdorcls', 'dspstart', 'dspstop', 'dsbarexp', 'dstelept', 'dsslop', 'dsoof', 'dsclaw', 'dsposact', 'dsbgact', 'dsdmact', 'dsswtchn', 'dsrxplod', 'dsgetpow', 'dscybsit', 'dsmetal', 'dsdshtgn', 'dsdbopn', 'dsdbload', 'dsdbcls', 'dscacsit', 'dscacdth', 'dsspisit', 'dsspidth', 'dscybdth', 'dsrlaunc', 'dshoof'])
   SFX[n] = `${FD}/snd/${n}.ogg`;
 
 let HUDIMG = null, HUDR = null;
 async function boot() {
-  const [L] = await Promise.all([loadLevel(FD, G.stage.map), loadSprites(FD), new Promise(r => { const i = new Image(); i.onload = () => { HUDIMG = i; r(); }; i.src = `${FD}/hud.png`; }),
+  await Promise.all([setStage(0), loadSprites(FD), new Promise(r => { const i = new Image(); i.onload = () => { HUDIMG = i; r(); }; i.src = `${FD}/hud.png`; }),
     fetch(`${FD}/hud.json`).then(r => r.json()).then(j => HUDR = j), audio.load(SFX)]);
-  G.L = L; scene.add(L.root, L.sky); buildBlockers(L);
   // Jakey was taken out of Erebus (Jacob, 20 Dec 2026): JK never loads, so the plain intro, boss and clear run instead of his cutscenes
   // light the level a touch more evenly for readability at range
   globalU.gamma.value = 1.08;
   precomputeSpots();
-  G.state = 'title';
-  placeCamera(STAGE1.start, STAGE1.startLook);
+  G.state = 'title'; syncStageSelect();
+  placeCamera(G.stage.start, G.stage.startLook);
   window.__ready = true;
   document.documentElement.classList.remove('sc-wait');
   if (SHOWCASE) startGame();
+}
+
+// load a stage's map (and free the last one): spawn spots are worked out after the sprites load
+async function setStage(i) {
+  const L = await loadLevel(FD, STAGES[i].map);
+  if (G.L) { scene.remove(G.L.root, G.L.sky); G.L.dispose(); }
+  G.stageI = i; G.stage = STAGES[i]; G.L = L; scene.add(L.root, L.sky); buildBlockers(L);
+  return L;
+}
+const unlocked = () => Math.max(1, Math.min(STAGES.length, +(localStorage.getItem('erebus.unlocked') || 1)));
+function syncStageSelect() {
+  const box = $('stageSel'); if (!box) return;
+  box.innerHTML = STAGES.map((st, i) => `<button data-stage="${i}"${i < unlocked() ? '' : ' disabled'}>${st.title}<small>${i < unlocked() ? st.name : 'Locked'}</small></button>`).join('');
+  for (const b of box.querySelectorAll('button')) b.onclick = () => startGame(+b.dataset.stage);
+}
+let stageBusy = false;
+async function goStage(i) {
+  if (i !== G.stageI) {
+    stageBusy = true; $('loading').classList.add('on');
+    for (const a of [EN, PR, FX, PK, GIB, ROCK]) { for (const o of a) o.b && o.b.dispose(); a.length = 0; }
+    await setStage(i); precomputeSpots();
+    $('loading').classList.remove('on'); stageBusy = false;
+  }
 }
 
 // spawn spots for every stop: in view of the stop's camera, on open floor, spread out
@@ -417,7 +448,7 @@ function updateMonsters(dt) {
         const sp = toWorld(e.x, e.y, fl + e.z + D.ht * 0.5 * (D.scale || 1)).project(cam);
         e.seen = sp.z < 1 && Math.abs(sp.x) < 0.92 && Math.abs(sp.y) < 0.92 && visibleFromPt(cam.position, e.x, e.y, fl + e.z + D.ht * 0.5);
         e.hidden = e.seen ? 0 : (e.hidden || 0) + 0.25;
-        if (e.hidden > 3.5 && G.stop && G.stop.points?.length && e.type !== 'BOSS') {
+        if (e.hidden > 3.5 && G.stop && G.stop.points?.length && !e.D.boss) {
           const p = pick(G.stop.points); e.x = p[0]; e.y = p[1]; e.tx = e.x; e.ty = e.y; e.state = 'appear'; e.t = -0.25; e.hidden = 0;
           addFx('TFOG', 'ABCDEFGHIJ', e.x, e.y, G.L.floorAt(e.x, e.y) ?? 0, 0.06, 1); audio.play('dstelept', { vol: 0.5, pan: panOf(e.x, e.y) });
         }
@@ -440,6 +471,8 @@ function updateMonsters(dt) {
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const attackersWinding = () => EN.filter(e => e.alive && e.state === 'wind').length;
 function pickStand(e, back = 0) {
+  // bosses keep to their arena spots, in clear view of the camera
+  if (e.D.boss && G.stage.boss.spots) { const p = pick(G.stage.boss.spots.filter(q => Math.hypot(q[0] - e.x, q[1] - e.y) > 40)); if (p) { e.tx = p[0] + rnd(-20, 20); e.ty = p[1] + rnd(-20, 20); } return; }
   // move between spots the camera can see (found per stop at load), never through walls
   const pts = G.stop && G.stop.points;
   if (pts && pts.length && !back) {
@@ -463,17 +496,25 @@ function attack(e) {
   if (D.kind === 'hitscan') { flashLight(e.x, e.y, fl + 40, 1.2, 0.9, 0.5, 240, 0.08); hurt(D.dmg + Math.floor(rnd(0, 4)), e); }
   else if (D.kind === 'bite') { audio.play('dsclaw', { vol: 0.9 }); hurt(D.dmg, e); e.cool = 0.9; e.state = 'aim'; }
   else if (D.kind === 'ball') {
-    const n = e.type === 'BOSS' ? (G.bossObj.phase >= 2 ? 2 : 1) : 1;
+    const n = e.D.boss ? (G.bossObj.phase >= 2 ? 2 : 1) : 1;
     for (let k = 0; k < n; k++) launch(e, D.ball, k, n);
   } else if (D.kind === 'charge') { e.state = 'charge'; }
 }
+// projectile looks: flight frames, burst frames, size, toughness, light colour, speed
+const BALL = {
+  BAL1: { fly: 'AB', ex: 'CDE', sc: 1.15, hp: 8, l: [1.1, 0.45, 0.1], sp: 400, snd: 'dsfirxpl' },
+  BAL2: { fly: 'AB', ex: 'CDE', sc: 1.3, hp: 10, l: [0.5, 0.4, 1.2], sp: 360, snd: 'dsfirxpl' },
+  BAL7: { fly: 'AB', ex: 'CDE', sc: 1.3, hp: 12, l: [0.2, 1.0, 0.3], sp: 340, snd: 'dsfirxpl' },
+  MISL: { fly: 'AA', ex: 'BCD', sc: 1.5, hp: 14, l: [1.2, 0.7, 0.2], sp: 330, snd: 'dsrxplod' },
+};
 function launch(e, fam, k, n) {
   const fl = G.L.floorAt(e.x, e.y) ?? 0, sc = e.D.scale || 1;
   const sx = e.x + Math.cos(e.ang + Math.PI / 2) * (k - (n - 1) / 2) * 30, sy = e.y + Math.sin(e.ang + Math.PI / 2) * (k - (n - 1) / 2) * 30;
-  const b = new Billboard(fam, { fullbright: 1, scale: fam === 'BAL7' ? 1.3 : 1.15 }); G.L.root.add(b.pivot);
-  const p = { fam, b, x: sx, y: sy, h: fl + 32 * sc, alive: true, t: 0, hp: fam === 'BAL7' ? 12 : 8, dmg: e.D.dmg,
-    lr: fam === 'BAL7' ? 0.2 : 1.1, lg: fam === 'BAL7' ? 1.0 : 0.45, lb: fam === 'BAL7' ? 0.3 : 0.1,
-    tx: G.pos.x + rnd(-14, 14), ty: G.pos.y + rnd(-14, 14), th: G.eye - 6, speed: fam === 'BAL7' ? 340 : 400, sway: (k - (n - 1) / 2) * 0.35 };
+  const BL = BALL[fam] || BALL.BAL1;
+  const b = new Billboard(fam, { fullbright: 1, scale: BL.sc }); G.L.root.add(b.pivot);
+  const p = { fam, BL, b, x: sx, y: sy, h: fl + 32 * sc, alive: true, t: 0, hp: BL.hp, dmg: e.D.dmg,
+    lr: BL.l[0], lg: BL.l[1], lb: BL.l[2],
+    tx: G.pos.x + rnd(-14, 14), ty: G.pos.y + rnd(-14, 14), th: G.eye - 6, speed: BL.sp, sway: (k - (n - 1) / 2) * 0.35 };
   PR.push(p);
 }
 function updateProjectiles(dt) {
@@ -488,14 +529,14 @@ function updateProjectiles(dt) {
     p.x += dx / d * st + Math.cos(Math.atan2(dy, dx) + Math.PI / 2) * side * st;
     p.y += dy / d * st + Math.sin(Math.atan2(dy, dx) + Math.PI / 2) * side * st;
     p.h += dh / d * st;
-    p.b.set(p.fam, Math.floor(p.t * 10) % 2 ? 'B' : 'A', 1);
+    p.b.set(p.fam, p.BL.fly[Math.floor(p.t * 10) % 2], 1);
     p.b.pivot.position.set(p.x, p.h - 8, -p.y); p.b.face(G.yaw);
   }
 }
 function explodeBall(p, onPlayer) {
   p.alive = false; p.b.dispose();
-  if (!onPlayer) addFx(p.fam, 'CDE', p.x, p.y, p.h - 10, 0.08, 1.2); // on you, the red hurt flash says it: no sprite in your face
-  audio.play('dsfirxpl', { vol: 0.8, pan: panOf(p.x, p.y) });
+  if (!onPlayer) addFx(p.fam, p.BL.ex, p.x, p.y, p.h - 10, 0.08, 1.2); // on you, the red hurt flash says it: no sprite in your face
+  audio.play(p.BL.snd, { vol: 0.8, pan: panOf(p.x, p.y) });
   flashLight(p.x, p.y, p.h, p.lr * 1.5, p.lg * 1.5, p.lb * 1.5, 260, 0.3);
 }
 
@@ -588,7 +629,7 @@ function resolveShot(sx, sy, P) {
   if (best.kind === 'mon') {
     damageMon(o, rnd(...P.dmg), best.h, P);
     // the double-barrel staggers and shoves: every pellet pushes it back a little and breaks its windup
-    if (P.shove && o.alive && o.type !== 'BOSS') {
+    if (P.shove && o.alive && !o.D.boss) {
       if (P.shove >= 4) { o.painT = Math.max(o.painT, 0.28); if (o.state === 'wind') { o.state = 'aim'; o.cool = rnd(0.7, 1.2); } } // heavy guns stagger; light ones only nudge
       const a = Math.atan2(o.y - G.pos.y, o.x - G.pos.x), nx = o.x + Math.cos(a) * P.shove, ny = o.y + Math.sin(a) * P.shove;
       if (clearLine(o.x, o.y, nx, ny) && !BLOCK.some(b => distSeg(nx, ny, b) < 20) && Math.abs((G.L.floorAt(nx, ny) ?? -1e4) - (G.L.floorAt(o.x, o.y) ?? 0)) <= 24) { o.x = nx; o.y = ny; o.tx = nx; o.ty = ny; }
@@ -638,7 +679,7 @@ function explosion(x, y, h, dmg, rad, direct) {
 const visibleFrom = (x, y, e) => clearLine(x, y, e.x, e.y);
 function damageMon(e, dmg, h, P, blast) {
   if (!e.alive) return;
-  if (e.type === 'BOSS') { bossHit(e, dmg, h, P, blast); return; }
+  if (e.D.boss) { bossHit(e, dmg, h, P, blast); return; }
   // head shots: the top fifth of the sprite
   let head = false;
   if (h && h.py < h.h * 0.2 && P.pellets === 1 && !blast) { dmg *= 1.6; head = true; }
@@ -701,25 +742,31 @@ function say(t, dur, sub) { if (sub) { G.sub = t; G.subT = dur; } else { G.msg =
 
 // ---------- boss: The Warden (Freedoom's armoured skull knight) ----------
 // Weak points sit on the sprite in its own pixels: the two green shoulder pods, then the skull.
-const WEAK = [[{ x: 0.16, y: 0.28, r: 0.13 }, { x: 0.84, y: 0.28, r: 0.13 }], [{ x: 0.5, y: 0.1, r: 0.13 }], [{ x: 0.5, y: 0.1, r: 0.12 }, { x: 0.5, y: 0.42, r: 0.13 }]];
+const WEAKS = {};
+const WEAK = WEAKS.BOSS = [[{ x: 0.16, y: 0.28, r: 0.13 }, { x: 0.84, y: 0.28, r: 0.13 }], [{ x: 0.5, y: 0.1, r: 0.13 }], [{ x: 0.5, y: 0.1, r: 0.12 }, { x: 0.5, y: 0.42, r: 0.13 }]];
 // weak points are placed on the standing frame (A1), so they stay pinned to his body while other frames change size
+// Stage 2 spider tank: the two glowing pods, then the turret, then turret and core
+WEAKS.SPID = [[{ x: 0.37, y: 0.68, r: 0.06 }, { x: 0.63, y: 0.68, r: 0.06 }], [{ x: 0.5, y: 0.12, r: 0.07 }], [{ x: 0.5, y: 0.12, r: 0.06 }, { x: 0.5, y: 0.42, r: 0.07 }]];
+// Stage 3 annihilator: the two claws, then the twin barrels, then the face
+WEAKS.CYBR = [[{ x: 0.12, y: 0.72, r: 0.13 }, { x: 0.87, y: 0.6, r: 0.13 }], [{ x: 0.39, y: 0.5, r: 0.11 }, { x: 0.62, y: 0.5, r: 0.11 }], [{ x: 0.53, y: 0.37, r: 0.12 }]];
+const weakSet = e => WEAKS[e.type] || WEAK;
 function weakWorld(e, w) {
-  const [, , fw, fh, lo, to] = SPR.fam.BOSS.map['A1'].r, sc = e.D.scale, fl = G.L.floorAt(e.x, e.y) ?? 0;
+  const [, , fw, fh, lo, to] = SPR.fam[e.type].map['A1'].r, sc = e.D.scale, fl = G.L.floorAt(e.x, e.y) ?? 0;
   const right = new THREE.Vector3(1, 0, 0).applyAxisAngle(new THREE.Vector3(0, 1, 0), G.yaw - Math.PI / 2);
   return toWorld(e.x, e.y, fl + e.z + (to - w.y * fh) * sc).addScaledVector(right, (-lo + w.x * fw) * sc);
 }
-const weakRad = (e, w) => w.r * SPR.fam.BOSS.map['A1'].r[2] * e.D.scale;
+const weakRad = (e, w) => w.r * SPR.fam[e.type].map['A1'].r[2] * e.D.scale;
 function startBoss() {
   const B = G.stage.boss; audio.song('boss', 'music/boss.mp3');
   say(B.caption, 3); G.state = 'boss';
-  const e = spawnMonster('BOSS', B.at[0], B.at[1], 0, true);
-  e.cool = 2.2; G.bossObj = { e, phase: 0, phaseHp: B.hp.slice(), max: B.hp.reduce((a, b) => a + b), hp: B.hp.reduce((a, b) => a + b), weak: WEAK[0].map(w => ({ ...w, hp: B.hp[0] / 2 })), t: 0, adds: 0 };
-  audio.play('dsbrssit', { vol: 1 });
+  const e = spawnMonster(B.type || 'BOSS', B.at[0], B.at[1], 0, true);
+  e.cool = 2.2; G.bossObj = { e, phase: 0, phaseHp: B.hp.slice(), max: B.hp.reduce((a, b) => a + b), hp: B.hp.reduce((a, b) => a + b), weak: weakSet(e)[0].map(w => ({ ...w, hp: B.hp[0] / weakSet(e)[0].length })), t: 0, adds: 0 };
+  audio.play(e.D.sight[0], { vol: 1 });
   G.wantYaw = Math.atan2(B.at[1] - G.pos.y, B.at[0] - G.pos.x);
   // supplies at the edge of the pit
   // supplies where the camera can see (and shoot) them: the old medkit spot sat behind the rock slab
   const seen = (cands) => cands.find(([x, y]) => visible(x, y, (G.L.floorAt(x, y) ?? 0) + 12) && visible(x, y, (G.L.floorAt(x, y) ?? 0) + 4)) || cands[cands.length - 1];
-  addPickup('chaingun', ...seen([[1360, 1060], [1400, 1040], [1330, 1000]])); addPickup('medi', ...seen([[1580, 1060], [1540, 1030], [1620, 1100], [1500, 1010]]));
+  for (const [kind, cands] of B.supplies || [['chaingun', [[1360, 1060], [1400, 1040], [1330, 1000]]], ['medi', [[1580, 1060], [1540, 1030], [1620, 1100], [1500, 1010]]]]) addPickup(kind, ...seen(cands));
 }
 function bossHit(e, dmg, h, P, blast) {
   const BO = G.bossObj; if (!BO || BO.trans > 0) return;
@@ -733,16 +780,16 @@ function bossHit(e, dmg, h, P, blast) {
 function nextBossPhase() {
   const BO = G.bossObj, B = G.stage.boss; BO.phase++;
   if (BO.phase >= B.hp.length) { bossDeath(); return; }
-  BO.trans = 1.6; audio.play('dsbrssit', { vol: 1, rate: 0.85 }); G.shake = 1.2;
-  say(BO.phase === 1 ? 'The Warden Is Enraged' : 'Finish It!', 2, true);
-  BO.weak = WEAK[BO.phase].map(w => ({ ...w, hp: B.hp[BO.phase] / WEAK[BO.phase].length }));
+  BO.trans = 1.6; audio.play(BO.e.D.sight[0], { vol: 1, rate: 0.85 }); G.shake = 1.2;
+  say((B.lines || ['The Warden Is Enraged', 'Finish It!'])[BO.phase - 1], 2, true);
+  const WS = weakSet(BO.e)[BO.phase]; BO.weak = WS.map(w => ({ ...w, hp: B.hp[BO.phase] / WS.length }));
   const sp = B.spots[BO.phase % B.spots.length]; BO.e.tx = sp[0]; BO.e.ty = sp[1]; BO.e.state = 'walk'; BO.e.t = -1;
   // lost souls join from phase two
-  for (let k = 0; k < (BO.phase === 1 ? 1 : 2); k++) setTimeout(() => { if (G.bossObj) spawnMonster('SKUL', sp[0] + rnd(-160, 160), sp[1] + rnd(-160, 160), 0, true); }, 900 + k * 700);
+  for (let k = 0; k < (BO.phase === 1 ? 1 : 2); k++) setTimeout(() => { if (G.bossObj) spawnMonster(B.adds || 'SKUL', sp[0] + rnd(-160, 160), sp[1] + rnd(-160, 160), 0, true); }, 900 + k * 700);
 }
 function bossDeath() {
   const BO = G.bossObj, e = BO.e; e.alive = false; e.deadT = 0; G.kills++;
-  audio.play('dsbrsdth', { vol: 1 }); G.slow = 0.35; G.shake = 1.5;
+  audio.play(e.D.die[0], { vol: 1 }); G.slow = 0.35; G.shake = 1.5;
   for (let k = 0; k < 6; k++) setTimeout(() => { const fl = G.L.floorAt(e.x, e.y) ?? 0; explosion(e.x + rnd(-50, 50), e.y + rnd(-50, 50), fl + rnd(20, 110), 0, 1, null); }, k * 260);
   score(e.D.score, true);
   for (const m of EN) if (m.alive && m !== e) damageMon(m, 999, null, WP.rocket, true);
@@ -777,19 +824,23 @@ function updateFx(dt) {
 }
 
 // ---------- game flow ----------
-function resetRun() {
+function resetRun(carry) {
   for (const a of [EN, PR, FX, PK, GIB, ROCK]) { for (const o of a) o.b && o.b.dispose(); a.length = 0; }
   for (const d of G.L.doors) { d.target = 0; d.h = 0; d.group.position.y = 0; }
   for (const t of G.L.lifts) { t.y = t.target = t.low - t.top; t.group.position.y = t.y; }
   Object.assign(G, { hp: 100, score: 0, combo: 1, comboT: 0, kills: 0, shots: 0, hits: 0, taken: 0, route: '', weapons: ['pistol'], wpn: 'pistol', ammo: { pistol: 0 }, mag: { pistol: 6 },
     reloadT: 0, fireT: 0, clearSaid: false, queued: 0, bossObj: null, slow: 1, branch: null, branchTaken: false, liftRide: null, continues: 0 });
+  // the next stage keeps your score, guns, ammo and health (topped up to 60)
+  if (carry) Object.assign(G, { score: carry.score, weapons: carry.weapons, wpn: carry.wpn, ammo: carry.ammo, mag: carry.mag, hp: Math.max(60, carry.hp) });
   G.legs = G.stage.legs.slice(); G.leg = 0;
   placeCamera(G.stage.start, G.stage.startLook);
 }
-function startGame() {
+async function startGame(i = 0, carry = null) {
+  if (stageBusy) return;
   audio.init(); if (audio.ctx.state === 'suspended') audio.ctx.resume();
-  resetRun(); hideMenus();
-  audio.song('stage1', 'music/stage1.mp3');
+  hideMenus(); await goStage(i);
+  resetRun(carry);
+  audio.song(G.stage.music, `music/${G.stage.music}.mp3`);
   if (JK.ready) startCut('intro'); else { G.state = 'intro'; G.introT = 0; say(`${G.stage.title}: ${G.stage.name}`, 3.2); }
   cap(`${G.stage.title}: ${G.stage.name}`);
 }
@@ -805,14 +856,20 @@ function tally() {
   const pts = G.score + Math.round(acc * 5000) + Math.max(0, 3000 - G.taken * 15) - G.continues * 2000;
   const rank = pts > 26000 ? 'S' : pts > 19000 ? 'A' : pts > 13000 ? 'B' : pts > 8000 ? 'C' : 'D';
   const best = Math.max(+(localStorage.getItem('erebus.best') || 0), pts); localStorage.setItem('erebus.best', best);
+  G.stagePts = pts;
+  const next = G.stageI + 1 < STAGES.length;
+  if (next) localStorage.setItem('erebus.unlocked', Math.max(unlocked(), G.stageI + 2));
+  $('bNext').style.display = next ? '' : 'none'; $('bAgain').classList.toggle('primary', !next);
+  $('tallyTitle').textContent = next ? `${G.stage.title} Clear` : 'Erebus Cleared';
   $('tallyRows').innerHTML = [
     ['Kills', G.kills], ['Accuracy', Math.round(acc * 100) + '%'],
     ['Damage Taken', G.taken], ['Continues', G.continues], ['Score', pts.toLocaleString()], ['Best', best.toLocaleString()],
   ].map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join('');
   $('rank').textContent = rank; $('tally').classList.add('on'); G.state = 'tally';
   cap('Stage Clear: Rank ' + rank);
-  if (SHOWCASE) setTimeout(() => { $('tally').classList.remove('on'); startGame(); }, 6000);
+  if (SHOWCASE) setTimeout(() => { $('tally').classList.remove('on'); startGame(next ? G.stageI + 1 : 0, next ? carryOf() : null); }, 6000);
 }
+const carryOf = () => ({ score: G.stagePts || G.score, weapons: G.weapons.slice(), wpn: G.wpn, ammo: { ...G.ammo }, mag: { ...G.mag }, hp: G.hp });
 function hideMenus() { for (const id of ['title', 'cont', 'tally', 'pause', 'settings']) $(id).classList.remove('on'); }
 function cap(t) { if (SHOWCASE && parent !== window) parent.postMessage({ jssCap: t }, '*'); }
 
@@ -830,7 +887,8 @@ function botThink(dt) {
     const e = G.bossObj.e, w = G.bossObj.weak.find(w => w.hp > 0);
     if (w) tgt = proj(weakWorld(e, w));
   }
-  for (const e of EN) if (e.alive && e.type !== 'BOSS' && e.state !== 'appear') {
+  for (const e of EN) if (e.alive && !e.D.boss && e.state !== 'appear') {
+    if (tgt && G.bossObj && !['wind', 'charge', 'rush'].includes(e.state)) continue; // in a boss fight, adds only matter when they attack
     const fl = G.L.floorAt(e.x, e.y) ?? 0; const s = proj(toWorld(e.x, e.y, fl + e.z + e.D.ht * 0.6)); if (!s) continue;
     const v = (e.state === 'wind' ? 500 : 0) + (e.state === 'charge' || e.state === 'rush' ? 600 : 0) - Math.hypot(e.x - G.pos.x, e.y - G.pos.y) * 0.3;
     if (v > sc && !tgt?.proj) { sc = v; tgt = s; }
@@ -870,16 +928,17 @@ function togglePause() {
   if (['move', 'stop', 'boss'].includes(G.state)) { G.paused = !G.paused; $('pause').classList.toggle('on', G.paused); audio.duck(G.paused); }
 }
 // menu wiring
-$('bPlay').onclick = () => startGame();
+$('bPlay').onclick = () => startGame(0);
 $('bSettings').onclick = () => { $('settings').classList.add('on'); syncSettings(); };
 $('bSetBack').onclick = () => $('settings').classList.remove('on');
 $('bResume').onclick = () => togglePause();
 $('bQuit').onclick = () => { G.paused = false; hideMenus(); toTitle(); };
 $('bCont').onclick = () => doContinue();
 $('bGiveUp').onclick = () => { hideMenus(); toTitle(); };
-$('bAgain').onclick = () => startGame();
+$('bAgain').onclick = () => startGame(G.stageI);
+$('bNext').onclick = () => startGame(G.stageI + 1, carryOf());
 $('bTitle').onclick = () => { hideMenus(); toTitle(); };
-function toTitle() { G.state = 'title'; audio.song('title', 'music/title.mp3'); resetRun(); $('title').classList.add('on'); }
+function toTitle() { G.state = 'title'; audio.song('title', 'music/title.mp3'); resetRun(); syncStageSelect(); $('title').classList.add('on'); }
 function syncSettings() {
   for (const b of document.querySelectorAll('[data-set]')) { const k = b.dataset.set; b.textContent = SET[k] ? 'On' : 'Off'; b.classList.toggle('off', !SET[k]); }
 }
@@ -944,7 +1003,7 @@ function drawHud(dt) {
     hx.fillStyle = 'rgba(0,0,0,0.6)'; hx.fillRect(bx - 3, by - 3, bw + 6, 18);
     hx.fillStyle = '#7a0d06'; hx.fillRect(bx, by, bw, 12);
     hx.fillStyle = '#e8371b'; hx.fillRect(bx, by, bw * Math.max(0, BO.hp / BO.max), 12);
-    hx.font = `800 ${Math.round(H * 0.024)}px "Saira Condensed"`; hx.fillStyle = '#f3d9a0'; hx.textAlign = 'center'; hx.fillText('The Warden', W / 2, by - 8);
+    hx.font = `800 ${Math.round(H * 0.024)}px "Saira Condensed"`; hx.fillStyle = '#f3d9a0'; hx.textAlign = 'center'; hx.fillText(G.stage.boss.caption.replace(/^Boss: /, ''), W / 2, by - 8);
   }
   // branch lock marker
   if (G.branch && !G.branch.open && G.stop) {
@@ -1055,7 +1114,7 @@ function startCut(kind) {
     CUT.end = 6.2; jkPlay('Pistol Idle', { fade: 0 }); audio.duck(true);
   }
   if (kind === 'end') { CUT.end = 7.5; CUT.startQ = cam.quaternion.clone(); CUT.startP = cam.position.clone(); jkPlay('Pistol Idle', { fade: 0 }); }
-  cap(kind === 'intro' ? `${G.stage.title}: ${G.stage.name}` : kind === 'boss' ? 'Boss: The Warden' : 'Stage Clear');
+  cap(kind === 'intro' ? `${G.stage.title}: ${G.stage.name}` : kind === 'boss' ? G.stage.boss.caption : 'Stage Clear');
 }
 function endCut() {
   JK.root.visible = false; const k = CUT.kind; CUT.kind = '';
@@ -1198,6 +1257,7 @@ requestAnimationFrame(frame);
 
 // QA hooks
 window.__dr = { G, EN, PR, PK, cam,  startGame, step: dt => advance(dt), canvas, hud: () => hx.canvas, BLOCK: () => BLOCK, distSeg, visibleFromPt, MON, bot: on => { G.bot = on; }, WP, giveWeapon, tally, JK, CUT,
-  testBoss: () => { audio.init(); resetRun(); hideMenus(); G.legs = [G.stage.legs[G.stage.legs.length - 1]]; G.leg = 0; G.pos.set(1450, 900); G.eye = (G.L.floorAt(1450, 900) ?? 0) + EYE; arriveStop(); },
+  testBoss: async (i = G.stageI) => { audio.init(); await goStage(i); resetRun(); hideMenus(); const lg = G.stage.legs[G.stage.legs.length - 1], q = lg.pts[lg.pts.length - 1]; G.legs = [lg]; G.leg = 0; G.pos.set(q[0], q[1]); G.eye = (G.L.floorAt(q[0], q[1]) ?? 0) + EYE; arriveStop(); },
+  goStage, STAGES, startStage: (i, carry) => startGame(i, carry),
   testEnd: () => { const e = G.bossObj && G.bossObj.e; if (e) { G.bossObj.weak.forEach(w => w.hp = 0); G.bossObj.phase = G.stage.boss.hp.length - 1; nextBossPhase(); } } };
 boot().catch(e => { console.error(e); $('loading').textContent = 'Load Error: ' + e.message; });

@@ -7,8 +7,8 @@
 - Clipping and spawn fixes; snappier guns; auto reload; rocket launcher cut; sound effects back; Jakey removed (Jacob's call).
 
 ## Next
-- Stage 2 branch at a real door in view (Jacob, Review 2: the E1M1 lock made no sense).
-- Stage 2 (Freedoom E1M2 or E1M3) with a new boss; a "save the survivor" branch.
+- A branch at a real door in view (Stage 2 or 3) (Jacob, Review 2: the E1M1 lock made no sense).
+- Stage 4 from Freedoom E1M2 (its exit sits next to the start: route it through the south half with a via point); a "save the survivor" branch.
 - Sector light effects (flicker, glow) from the map's specials.
 - Controller crosshair (stick-driven), which also prepares the handheld port.
 - Survivor hostages: shooting one costs health; saving one gives a medkit.

@@ -82,6 +82,11 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:"Sair
 .hint{font:600 clamp(12px,1.9vh,18px) "Saira Condensed";color:rgba(243,217,160,.7);margin-top:1em;line-height:1.5}
 #loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font:800 3vh "Saira Condensed";letter-spacing:.3em;color:#7a2412;z-index:9}
 html.ready #loading{display:none}
+html.ready #loading.on{display:flex;background:#000}
+#stageSel{display:flex;gap:.8em;justify-content:center;margin-top:1.1em}
+#stageSel button{min-width:9em;display:flex;flex-direction:column;align-items:center;gap:.15em}
+#stageSel button small{font-weight:600;font-size:.62em;letter-spacing:.08em;opacity:.75}
+#stageSel button:disabled{opacity:.35;cursor:default}
 #title .credits a{color:inherit}
 </style>
 </head>
@@ -92,6 +97,7 @@ html.ready #loading{display:none}
   <h1>Erebus</h1>
   <div class="tag">Ride In. Gun Down. Don't Stop.</div>
   <div class="btns"><button id="bPlay" class="primary">Play</button><button id="bSettings">Settings</button></div>
+  <div id="stageSel"></div>
   <div class="best" id="bestLine"></div>
   <div class="hint">Mouse Or Light Gun Aims &middot; Click Fires &middot; Reloads Itself When Empty, Or Shoot Off-Screen / Right-Click<br>Shoot Weapons And Medkits To Grab Them &middot; Wheel Or 1&ndash;4 Switches Guns</div>
   <div class="credits">Built On Freedoom's Levels, Sprites And Sounds (BSD) &middot; Jakey Snakey Studios</div>
@@ -103,7 +109,7 @@ html.ready #loading{display:none}
   <div class="btns" style="margin-top:1.4em"><button id="bSetBack">Back</button></div></div></div>
 <div id="pause" class="menu"><div class="panel"><h2>Paused</h2><div class="btns"><button id="bResume" class="primary">Resume</button><button id="bQuit">Quit To Title</button></div></div></div>
 <div id="cont" class="menu"><div class="panel"><h2>You Died</h2><div class="hint">Continuing halves your score.</div><div class="btns" style="margin-top:1.2em"><button id="bCont" class="primary">Continue</button><button id="bGiveUp">Give Up</button></div></div></div>
-<div id="tally" class="menu"><div class="panel"><h2>Stage Clear</h2><div id="rank">A</div><div class="rows" id="tallyRows"></div><div class="btns"><button id="bAgain" class="primary">Play Again</button><button id="bTitle">Title</button></div></div></div>
+<div id="tally" class="menu"><div class="panel"><h2 id="tallyTitle">Stage Clear</h2><div id="rank">A</div><div class="rows" id="tallyRows"></div><div class="btns"><button id="bNext" class="primary">Next Stage</button><button id="bAgain" class="primary">Play Again</button><button id="bTitle">Title</button></div></div></div>
 <script>
 document.documentElement.classList.add('sc-wait');
 (async () => { try { await Promise.all([document.fonts.load('40px "Metal Mania"'), document.fonts.load('800 20px "Saira Condensed"'), document.fonts.load('600 20px "Saira Condensed"')]) } catch (e) {} })();

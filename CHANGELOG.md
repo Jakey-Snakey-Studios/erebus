@@ -1,5 +1,14 @@
 # Erebus Changelog
 
+## 0.5.0 (Dec 21, 2026): Two New Stages
+- Stage 2, Deep Vault (Freedoom E1M4): the longest ride yet, gate to loading yard to great hall, cells and descent, ending on the lip of a flooded pit against a new boss, The Crawler (Freedoom's spider tank: shoot its two pods, then the turret, then turret and core).
+- Stage 3, Sludge Works (Freedoom E1M3): intake hall, pump room, sludge vats, a catwalk and the control room, ending with The Annihilator (claws, then twin barrels, then the face), who fires rockets you can shoot out of the air.
+- New monster: a floating demon that soaks up shots and spits blue fireballs.
+- Next Stage button after the tally: your score, guns, ammo and health carry over (health topped up to 60).
+- Stage select on the title screen: clearing a stage unlocks the next one.
+- New stage music for Stages 2 and 3 (Pixabay, licensed).
+- Behind the scenes: `tools/autorail.py` drafts a rail through any Freedoom map using walking rules (no walls, railings, windows or ledge vaults), so new stages are clip-free from the start.
+
 ## 0.4.2 (Dec 21, 2026): Review 4 Notes
 - Doorways no longer show a strip of the outside: a door's side walls now reach its open height (they stopped at the closed height, leaving a hole beside an open door). This applies to every door in the level.
 - The plasma rifle no longer jitters: it stays on its firing frame and only the muzzle flash alternates.
