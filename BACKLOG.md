@@ -4,7 +4,7 @@
 
 ## Now
 - [x] 0.6.0 UI and menu design pass on the test page — Dec 23, 2026
-- [ ] Jacob: play 0.6.0 on the test page with the light gun, then promote it. Copy `next/index.html` and `next/src/` over the root (drop the base href and import map). — Dec 23, 2026
+- [x] Jacob signed off 0.6.0 and it went live — Dec 23, 2026
 - [ ] Controller support: the game has none, so the menus take mouse, light gun, touch and keys only — Dec 23, 2026
 - Jacob's playtest of 0.2.0 and his notes in Erebus Review 1 (Visual Editor).
 

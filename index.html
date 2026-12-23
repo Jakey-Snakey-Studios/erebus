@@ -46,79 +46,96 @@
 <title>Erebus</title>
 <meta name="theme-color" content="#120302">
 <link rel="icon" href="icon-192.png">
-<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/jsm/"}}</script>
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/jsm/","./src/audio.js":"./src/audio.js?v=0.6.0","./src/game.js":"./src/game.js?v=0.6.0","./src/jakey.js":"./src/jakey.js?v=0.6.0","./src/level.js":"./src/level.js?v=0.6.0","./src/sprites.js":"./src/sprites.js?v=0.6.0","./src/stage1.js":"./src/stage1.js?v=0.6.0","./src/stage2.js":"./src/stage2.js?v=0.6.0","./src/stage3.js":"./src/stage3.js?v=0.6.0"}}</script>
 <style>
 @font-face{font-family:"Metal Mania";src:url(fonts/metal-mania-latin-400-normal.woff2) format("woff2");font-display:block}
 @font-face{font-family:"Saira Condensed";font-weight:600;src:url(fonts/saira-condensed-latin-600-normal.woff2) format("woff2");font-display:block}
 @font-face{font-family:"Saira Condensed";font-weight:800;src:url(fonts/saira-condensed-latin-800-normal.woff2) format("woff2");font-display:block}
-:root{--jss-c:#ff5a1f;--red:#b3160b;--ember:#ff7a1a;--bone:#f3d9a0;--ink:#0b0505}
-html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:"Saira Condensed",sans-serif;color:var(--bone);user-select:none;-webkit-user-select:none}
+:root{--jss-c:#ff5a1f;--red:#b3160b;--ember:#ff7a1a;--bone:#f3d9a0;--ink:#0b0505;--u:clamp(11px,1.481vh,40px);--fb:"Saira Condensed",sans-serif;--met:url(assets/fd/tex/METAL2.png)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:var(--fb);font-weight:600;color:var(--bone);user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 #stage{position:fixed;inset:0;cursor:none}
 #view,#hud{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated}
-#hud{pointer-events:none}
-.menu{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;cursor:default;z-index:5}
-.menu.on{display:flex}
-#title{background:radial-gradient(ellipse at 50% 60%,rgba(40,4,2,.15),rgba(0,0,0,.82) 75%)}
-#title h1{font-family:"Metal Mania";font-weight:400;font-size:min(17vw,30vh);line-height:.9;margin:0;letter-spacing:.02em;
-  background:linear-gradient(#ffe9a0 8%,#ff9a2a 38%,#e0300f 62%,#6e0703 92%);-webkit-background-clip:text;background-clip:text;color:transparent;
-  filter:drop-shadow(0 6px 0 #000) drop-shadow(0 0 28px rgba(255,70,10,.45))}
-#title .tag{font-weight:800;font-size:clamp(14px,2.4vh,26px);letter-spacing:.2em;color:#d9b27a;margin:.6em 0 2.2em;text-shadow:0 2px 0 #000}
-.btns{display:flex;flex-direction:column;gap:12px;align-items:center}
-.menu button{font:800 clamp(18px,3.2vh,34px) "Saira Condensed";letter-spacing:.06em;color:var(--bone);background:linear-gradient(#3a0d08,#1a0403);
-  border:2px solid #7a2412;border-radius:3px;padding:.32em 2.2em;min-width:11em;cursor:pointer;box-shadow:0 4px 0 #000,inset 0 1px 0 rgba(255,180,120,.18);transition:transform .08s,border-color .12s}
-.menu button:hover{border-color:var(--ember);transform:translateY(-1px);color:#fff}
-.menu button.primary{background:linear-gradient(#c0300f,#6d0a04);border-color:#ff8a3a}
-.credits{position:absolute;bottom:2.2vh;font:600 clamp(11px,1.6vh,16px) "Saira Condensed";color:rgba(243,217,160,.55);text-align:center;letter-spacing:.04em}
-.best{font:800 clamp(14px,2.2vh,22px) "Saira Condensed";color:#ffb02e;margin-top:1.4em;letter-spacing:.08em}
-.panel{background:rgba(10,2,1,.9);border:2px solid #6d1a0c;box-shadow:0 0 60px rgba(0,0,0,.8);padding:3.2vh 5vh;min-width:min(520px,80vw);text-align:center}
-.panel h2{font-family:"Metal Mania";font-weight:400;font-size:clamp(34px,7vh,72px);margin:0 0 .3em;color:var(--ember);text-shadow:0 4px 0 #000}
-.rows{margin:0 auto 1.6em;max-width:420px}
-.rows div{display:flex;justify-content:space-between;font-size:clamp(16px,2.6vh,26px);padding:.18em 0;border-bottom:1px solid rgba(243,217,160,.12)}
-.rows b{color:#fff}
-#rank{font-family:"Metal Mania";font-size:clamp(70px,16vh,170px);line-height:1;color:#ffd23c;text-shadow:0 6px 0 #000,0 0 30px rgba(255,140,20,.6)}
-.set{display:flex;justify-content:space-between;align-items:center;gap:2em;font-size:clamp(16px,2.6vh,26px);padding:.3em 0}
-.set button{min-width:5em;padding:.15em 1em;font-size:clamp(14px,2.2vh,22px)}
-.set button.off{opacity:.5}
-.hint{font:600 clamp(12px,1.9vh,18px) "Saira Condensed";color:rgba(243,217,160,.7);margin-top:1em;line-height:1.5}
-#loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font:800 3vh "Saira Condensed";letter-spacing:.3em;color:#7a2412;z-index:9}
-html.ready #loading{display:none}
-html.ready #loading.on{display:flex;background:#000}
-#stageSel{display:flex;gap:.8em;justify-content:center;margin-top:1.1em}
-#stageSel button{min-width:9em;display:flex;flex-direction:column;align-items:center;gap:.15em}
-#stageSel button small{font-weight:600;font-size:.62em;letter-spacing:.08em;opacity:.75}
-#stageSel button:disabled{opacity:.35;cursor:default}
-#title .credits a{color:inherit}
+#hud{pointer-events:none}body:has(.menu.on) #hud{visibility:hidden}body:has(.sheet.on) .menu:not(.sheet){visibility:hidden}
+.menu{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;cursor:default;z-index:5}.menu.on{display:flex}
+/* ---------- title: a row of the station's own blast doors. A stage you can play has its door up; a locked one is shut ---------- */
+#title{background:linear-gradient(180deg,rgba(0,0,0,.62),rgba(0,0,0,.35) 40%,rgba(0,0,0,.9) 92%)}
+#title h1{font:400 min(calc(17*var(--u)),21vw)/.84 "Metal Mania";margin:0 0 calc(.6*var(--u));letter-spacing:.02em;padding:0 .06em;background:linear-gradient(#ffe9a0 8%,#ff9a2a 38%,#e0300f 62%,#8e0c05 92%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 5px 0 #000) drop-shadow(0 0 26px rgba(255,70,10,.4))}
+.tag{font-weight:800;font-size:calc(1.75*var(--u));color:#ffd9a0;margin:0 0 calc(2.2*var(--u));text-shadow:0 2px 0 #000,0 0 12px #000}
+#stageSel{display:grid;grid-template-columns:repeat(3,calc(27*var(--u)));gap:calc(1.6*var(--u))}
+.door{position:relative;aspect-ratio:16/10;padding:0;overflow:hidden;cursor:pointer;color:var(--bone);text-align:left;background:#000;border:calc(.75*var(--u)) solid #35261b;border-image:var(--met) 10 round;outline:3px solid transparent;outline-offset:2px;transition-property:outline-color,scale;transition-duration:.12s}
+.door img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;image-rendering:pixelated;filter:brightness(1.15)}
+.door i{position:absolute;inset:-1px;background:url(assets/ui/door.webp) center/cover;image-rendering:pixelated;transform:translateY(-101%);box-shadow:0 6px 14px #000}
+.door:disabled i{transform:none;filter:brightness(.72)}
+.door span{position:absolute;left:0;right:0;bottom:0;padding:calc(2.6*var(--u)) calc(1*var(--u)) calc(.7*var(--u));background:linear-gradient(transparent,rgba(0,0,0,.93) 62%);font:800 calc(2.05*var(--u))/1.1 var(--fb);text-shadow:0 2px 0 #000}.door small{display:block;font:600 calc(1.45*var(--u))/1.25 var(--fb);color:#e7c48b}
+.door:not(:disabled):hover,.door.padf:not(:disabled),.door:not(:disabled):focus-visible{outline-color:#ff8a2a}.door:not(:disabled):active{scale:.985}.door:disabled{cursor:default}
+.door.new{outline-color:#ff8a2a}.door.new::after{content:'Play';position:absolute;right:calc(.9*var(--u));bottom:calc(.9*var(--u));font:800 calc(2.1*var(--u))/1 var(--fb);color:#fff;background:linear-gradient(#d23a12,#7c0f05);box-shadow:inset 0 0 0 2px #ff9a4a,0 3px 0 #000;padding:calc(.6*var(--u)) calc(1.4*var(--u)) calc(.7*var(--u));text-shadow:0 2px 0 #000}
+#title.in .door:not(:disabled) i{animation:lift .7s cubic-bezier(.6,0,.3,1) backwards}#title.in .door:nth-child(2):not(:disabled) i{animation-delay:.14s}#title.in .door:nth-child(3):not(:disabled) i{animation-delay:.28s}@keyframes lift{from{transform:none}}
+.best{font:800 calc(1.7*var(--u))/1 var(--fb);color:#ffc04a;font-variant-numeric:tabular-nums;margin-top:calc(1.4*var(--u))}.best:empty{display:none}
+.btns{display:flex;flex-direction:column;gap:calc(.9*var(--u));align-items:center}.btns.row{flex-direction:row;margin-top:calc(1.6*var(--u))}
+.btn{font:800 calc(1.95*var(--u))/1 var(--fb);color:#ffe9c4;background:linear-gradient(rgba(70,14,6,.72),rgba(28,5,2,.86)),var(--met) center/calc(8*var(--u));image-rendering:pixelated;border:0;box-shadow:inset 0 0 0 2px #8d3a1c,0 3px 0 #000;min-height:max(46px,calc(3.7*var(--u)));padding:0 calc(2.2*var(--u));cursor:pointer;text-shadow:0 2px 0 #000;transition-property:translate,box-shadow,color;transition-duration:.1s}
+.btn.primary{background:linear-gradient(#d23a12,#7c0f05);color:#fff;font-size:calc(2.5*var(--u));min-height:calc(4.8*var(--u));box-shadow:inset 0 0 0 2px #ff9a4a,0 4px 0 #000}
+.btn:hover,.btn.padf,.btn:focus-visible{box-shadow:inset 0 0 0 3px #ffb04a,0 4px 0 #000;color:#fff;translate:0 -1px;outline:0}.btn:active{translate:0 3px;box-shadow:inset 0 0 0 3px #ffb04a,0 0 0 #000}
+.ver{position:absolute;left:max(14px,env(safe-area-inset-left));bottom:max(10px,env(safe-area-inset-bottom));font:600 14px/1 var(--fb);color:#d9b27a;text-shadow:0 1px 2px #000}
+#pause .panel,#cont .panel{width:min(92vw,calc(36*var(--u)))}
+/* ---------- panels: riveted plate, one frame for every screen ---------- */
+.menu:not(#title){background:rgba(0,0,0,.72)}#settings,#how,#changes,#cred{z-index:7;background:rgba(0,0,0,.72)}
+.panel{background:linear-gradient(rgba(16,4,2,.86),rgba(8,2,1,.93)),var(--met) 0 0/calc(9*var(--u));image-rendering:pixelated;border:calc(.75*var(--u)) solid #35261b;border-image:var(--met) 10 round;box-shadow:0 0 0 2px #000,0 24px 60px #000;padding:calc(2.2*var(--u)) calc(3.4*var(--u)) calc(2.6*var(--u));width:min(92vw,calc(52*var(--u)));max-height:96vh;max-height:96dvh;display:flex;flex-direction:column;align-items:center;text-align:center}
+.panel h2{font:400 calc(5*var(--u))/1 "Metal Mania";margin:0 0 calc(1.4*var(--u));color:var(--ember);text-shadow:0 3px 0 #000;text-wrap:balance}.panel .btns .btn{min-width:calc(23*var(--u))}
+.tl{display:grid;grid-template-columns:auto 1fr;gap:calc(3*var(--u));align-items:center;width:100%;margin-bottom:calc(1.6*var(--u))}
+.rows{width:100%}.rows div{display:flex;justify-content:space-between;align-items:baseline;font-size:calc(1.8*var(--u));padding:calc(.4*var(--u)) 0;border-bottom:1px solid rgba(243,217,160,.24)}.rows span{color:#e7c48b}.rows b{font-weight:800;font-size:calc(2.1*var(--u));color:#fff;font-variant-numeric:tabular-nums}
+#rank{font:400 calc(16*var(--u))/.8 "Metal Mania";min-width:.8em;color:#ffd23c;text-shadow:0 5px 0 #000,0 0 26px rgba(255,140,20,.5)}
+.set{width:100%;display:flex;justify-content:space-between;align-items:center;gap:calc(2*var(--u));padding:calc(1*var(--u)) 0;border-bottom:1px solid rgba(243,217,160,.24);text-align:left}.set b{display:block;font:800 calc(1.9*var(--u))/1.15 var(--fb);color:#fff}.set span{font-size:max(15px,calc(1.45*var(--u)));line-height:1.35;color:#e7c48b}.set .btn{flex:none;min-width:calc(8*var(--u))}.set .btn.off{color:#c9a97a}
+.scroll{overflow:auto;width:100%;text-align:left;scrollbar-color:#a4431c transparent;touch-action:pan-y;padding-right:calc(1*var(--u));overscroll-behavior:contain;min-height:0;margin-bottom:calc(1.6*var(--u))}.scroll h4{font:800 calc(1.8*var(--u))/1.2 var(--fb);color:#ffb04a;margin:calc(1.2*var(--u)) 0 calc(.3*var(--u))}.scroll h4:first-child{margin-top:0}.scroll p{font-size:max(15px,calc(1.5*var(--u)));line-height:1.45;margin:0 0 calc(.35*var(--u));color:#f0dcb4;max-width:72ch;text-wrap:pretty}
+.how{display:grid;grid-template-columns:calc(5*var(--u)) 1fr;gap:calc(1*var(--u)) calc(1.6*var(--u));align-items:center}.how canvas,.how svg{width:calc(5*var(--u));height:calc(3.8*var(--u));object-fit:contain;image-rendering:pixelated}.how b{display:block;font:800 calc(1.9*var(--u))/1.15 var(--fb);color:#fff}.how span{font-size:max(15px,calc(1.45*var(--u)));line-height:1.35;color:#e7c48b}
+.note{font-size:calc(1.6*var(--u));color:#e7c48b;margin:0 0 calc(1.6*var(--u))}
+#loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font:800 calc(2*var(--u))/1 var(--fb);color:#e7a565;z-index:9}
+html.ready #loading{display:none}html.ready #loading.on{display:flex;background:#000}
+@media (max-width:1250px) and (min-height:521px){#stageSel{grid-template-columns:repeat(3,29vw)}}
+@media (max-height:520px){#title h1{font-size:104px;margin-bottom:0}.tag{font-size:16px;margin-bottom:8px}#stageSel{grid-template-columns:repeat(3,224px);gap:12px}.door{aspect-ratio:auto;height:122px;border-width:7px}.door span{font-size:18px;padding:18px 9px 6px}.door small{font-size:14px}.btns.row{margin-top:10px}.btn{font-size:17px;min-height:44px;padding:0 18px}.btn.primary{font-size:20px;min-height:46px}.best{font-size:15px;margin-top:6px}.ver{display:none}.panel{padding:8px 26px 10px;border-width:7px}.panel h2{font-size:36px;margin-bottom:6px}.rows div{font-size:15px;padding:1px 0}.rows b{font-size:17px}#rank{font-size:130px}.tl{margin-bottom:8px}.btns{gap:7px}.set{padding:5px 0}.set b,.how b{font-size:17px}.how{gap:5px 14px;grid-template-columns:54px 1fr}.how canvas,.how svg{width:54px;height:34px}.scroll{margin-bottom:8px}.note{font-size:15px;margin-bottom:10px}#tally .btns{flex-direction:row}#tally .btns .btn{min-width:0}.scroll h4{font-size:17px}}
+@media (prefers-reduced-motion:reduce){#title.in .door i{animation:none!important}.btn,.door{transition:none}}
+/* touch only: a way into the pause screen without a keyboard */
+#pz{display:none;position:fixed;z-index:5;right:max(12px,env(safe-area-inset-right));top:12px;width:48px;height:48px;border:0;padding:0;background:rgba(20,6,3,.7);align-items:center;justify-content:center;gap:6px;cursor:pointer}#pz i{width:5px;height:18px;background:#ff9a3c;pointer-events:none}@media (pointer:coarse){body:not(:has(.menu.on)) #pz{display:flex}}
 </style>
 </head>
 <body>
 <div id="stage"><canvas id="view"></canvas><canvas id="hud"></canvas></div>
-<div id="loading">LOADING</div>
+<button id="pz" aria-label="Pause" onpointerdown="event.stopPropagation()"><i></i><i></i></button>
+<div id="loading">Loading</div>
 <div id="title" class="menu">
   <h1>Erebus</h1>
   <div class="tag">Ride In. Gun Down. Don't Stop.</div>
-  <div class="btns"><button id="bPlay" class="primary">Play</button><button id="bSettings">Settings</button></div>
   <div id="stageSel"></div>
   <div class="best" id="bestLine"></div>
-  <div class="hint">Mouse Or Light Gun Aims &middot; Click Fires &middot; Reloads Itself When Empty, Or Shoot Off-Screen / Right-Click<br>Shoot Weapons And Medkits To Grab Them &middot; Wheel Or 1&ndash;4 Switches Guns</div>
-  <div class="credits">Built On Freedoom's Levels, Sprites And Sounds (BSD) &middot; Jakey Snakey Studios</div>
+  <div class="btns row"><button class="btn" data-open="how">How To Play</button><button class="btn" data-open="settings" id="bSettings">Settings</button><button class="btn" data-open="changes">What's New</button><button class="btn" data-open="cred">Credits</button></div>
+  <div class="ver">v0.6.0</div>
 </div>
-<div id="settings" class="menu"><div class="panel"><h2>Settings</h2>
-  <div class="set"><span>Crosshair</span><button data-set="crosshair">On</button></div>
-  <div class="set"><span>Show Gun</span><button data-set="gun">On</button></div>
-  <div class="hint">Light guns (Sinden, GUN4IR) act as a mouse. Turn the crosshair off for a true arcade feel.</div>
-  <div class="btns" style="margin-top:1.4em"><button id="bSetBack">Back</button></div></div></div>
-<div id="pause" class="menu"><div class="panel"><h2>Paused</h2><div class="btns"><button id="bResume" class="primary">Resume</button><button id="bQuit">Quit To Title</button></div></div></div>
-<div id="cont" class="menu"><div class="panel"><h2>You Died</h2><div class="hint">Continuing halves your score.</div><div class="btns" style="margin-top:1.2em"><button id="bCont" class="primary">Continue</button><button id="bGiveUp">Give Up</button></div></div></div>
-<div id="tally" class="menu"><div class="panel"><h2 id="tallyTitle">Stage Clear</h2><div id="rank">A</div><div class="rows" id="tallyRows"></div><div class="btns"><button id="bNext" class="primary">Next Stage</button><button id="bAgain" class="primary">Play Again</button><button id="bTitle">Title</button></div></div></div>
+<div id="pause" class="menu"><div class="panel"><h2>Paused</h2><div class="btns"><button id="bResume" class="btn primary" data-first>Resume</button><button class="btn" data-open="settings">Settings</button><button class="btn" data-open="how">How To Play</button><button class="btn" id="bRestart">Restart Stage</button><button class="btn" id="bQuit">Quit To Title</button></div></div></div>
+<div id="cont" class="menu"><div class="panel"><h2>You Died</h2><p class="note">Continuing halves your score.</p><div class="btns"><button id="bCont" class="btn primary" data-first>Continue</button><button class="btn" id="bGiveUp">Give Up</button></div></div></div>
+<div id="tally" class="menu"><div class="panel"><h2 id="tallyTitle">Stage Clear</h2><div class="tl"><div id="rank">A</div><div class="rows" id="tallyRows"></div></div><div class="btns"><button id="bNext" class="btn primary" data-first>Next Stage</button><button id="bAgain" class="btn primary">Play Again</button><button class="btn" id="bTitle">Title Screen</button></div></div></div>
+<div id="settings" class="menu sheet"><div class="panel"><h2>Settings</h2><div class="scroll">
+  <div class="set"><div><b>Crosshair</b><span>Turn it off to aim down a light gun's own sights.</span></div><button class="btn" data-set="crosshair" data-first>On</button></div>
+  <div class="set"><div><b>Held Gun</b><span>Shows your weapon at the bottom of the screen.</span></div><button class="btn" data-set="gun">On</button></div>
+</div><button class="btn" data-back id="bSetBack">Back</button></div></div>
+<div id="how" class="menu sheet"><div class="panel"><h2>How To Play</h2><div class="scroll"><div class="how">
+  <svg viewBox="0 0 48 36" fill="none" stroke="#ff9a3a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><circle cx="24" cy="18" r="10"/><path d="M24 2v9M24 25v9M8 18h9M31 18h9"/></svg><div><b>Aim And Shoot</b><span>Mouse, light gun or tap.</span></div>
+  <svg viewBox="0 0 48 36" fill="none" stroke="#ff9a3a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 4h27v20H6zM13 31h13M44 9l-8 6 8 6"/></svg><div><b>Reload</b><span>An empty gun reloads itself. Shoot off the screen or right click to do it early.</span></div>
+  <canvas data-spr="SGN2"></canvas><div><b>Grab Guns And Medkits</b><span>Shoot them to pick them up. The mouse wheel changes guns.</span></div>
+  <canvas data-spr="BAR1"></canvas><div><b>Shoot The Barrels</b><span>They take everyone nearby with them.</span></div>
+  <svg viewBox="0 0 48 36" fill="none" stroke="#ff9a3a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><circle cx="24" cy="18" r="15"/><circle cx="24" cy="18" r="6"/></svg><div><b>Watch The Rings</b><span>A ring closes on whoever is about to attack. Shoot them first.</span></div>
+</div></div><button class="btn" data-back data-first>Back</button></div></div>
+<div id="changes" class="menu sheet"><div class="panel"><h2>What's New</h2><div class="scroll" id="chgB"></div><button class="btn" data-back data-first>Back</button></div></div>
+<div id="cred" class="menu sheet"><div class="panel"><h2>Credits</h2><div class="scroll" id="credB"></div><button class="btn" data-back data-first>Back</button></div></div>
+<script>window.JSS_MENU={playing:function(){return !document.querySelector('.menu.on')},back:function(){return window.__sheet?__sheet():false}}</script><script src="jss-menu.js?v=0.6.0"></script>
 <script>
 document.documentElement.classList.add('sc-wait');
 (async () => { try { await Promise.all([document.fonts.load('40px "Metal Mania"'), document.fonts.load('800 20px "Saira Condensed"'), document.fonts.load('600 20px "Saira Condensed"')]) } catch (e) {} })();
 </script>
 <script type="module">
 import './src/game.js';
-const t = setInterval(() => { if (window.__ready) { clearInterval(t); document.documentElement.classList.add('ready'); if (!/showcase/.test(location.hash)) document.getElementById('title').classList.add('on'); const b = +(localStorage.getItem('erebus.best') || 0); if (b) document.getElementById('bestLine').textContent = 'Best ' + b.toLocaleString(); } }, 50);
+const t = setInterval(() => { if (window.__ready) { clearInterval(t); document.documentElement.classList.add('ready'); if (!/showcase/.test(location.hash)) document.getElementById('title').classList.add('on', 'in'); const b = +(localStorage.getItem('erebus.best') || 0); if (b) document.getElementById('bestLine').textContent = 'Best ' + b.toLocaleString(); } }, 50);
 </script>
-<script>window.JSS_CFG={slug:'erebus',title:'#title.on',orient:'landscape',uiSfx:true}</script>
+<script>window.JSS_CFG={slug:'erebus',title:'#title.on',orient:'landscape',uiSfx:true,uiIn:'.menu'}</script>
 <!-- JSS-SHELL v2 (Jakey Snakey Studios, Dec 9 2026). The same block in every studio game; only JSS_CFG changes.
      1) Showcase chip: always top-right, title screen only, studio site only.
      2) Turn card: shows the instant the phone is the wrong way round, stays up until the screen has finished

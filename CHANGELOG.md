@@ -1,7 +1,7 @@
 # Erebus Changelog
 
-## 0.6.0 (Dec 23, 2026): New Menus And HUD (Test Page)
-Design pass on every screen, on a new hidden test page at `next/`. The live game is unchanged.
+## 0.6.0 (Dec 23, 2026): New Menus And HUD (Live)
+Design pass on every screen. Went live on Dec 23, 2026. Every file now carries its version, so a returning player never mixes old code with a new page.
 - **Stage select.** Three blast doors: open with a picture of the stage if you can play it, shut until you clear the one before. It replaces a Play button that did the same thing as Stage 1.
 - **HUD.** The score is top centre, the guns you carry are pictures, and the health and ammo digits are bright enough to read.
 - **No red over the screen** when you are hit. The health plate flares instead.

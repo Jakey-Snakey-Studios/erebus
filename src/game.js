@@ -148,7 +148,8 @@ async function setStage(i) {
 const unlocked = () => Math.max(1, Math.min(STAGES.length, +(localStorage.getItem('erebus.unlocked') || 1)));
 function syncStageSelect() {
   const box = $('stageSel'); if (!box) return;
-  box.innerHTML = STAGES.map((st, i) => `<button data-stage="${i}"${i < unlocked() ? '' : ' disabled'}>${st.title}<small>${i < unlocked() ? st.name : 'Locked'}</small></button>`).join('');
+  const n = unlocked();
+  box.innerHTML = STAGES.map((st, i) => `<button class="door${i === n - 1 ? ' new' : ''}" data-stage="${i}"${i < n ? i === n - 1 ? ' data-first' : '' : ' disabled'}>${i < n ? `<img src="assets/ui/stage${i + 1}.webp?v=0.6.0" alt="">` : ''}<i></i><span>${i < n ? st.name : 'Locked'}<small>${i < n ? st.title : 'Clear ' + STAGES[i - 1].title + ' To Open'}</small></span></button>`).join('');
   for (const b of box.querySelectorAll('button')) b.onclick = () => startGame(+b.dataset.stage);
 }
 let stageBusy = false;
@@ -870,7 +871,7 @@ function tally() {
   if (SHOWCASE) setTimeout(() => { $('tally').classList.remove('on'); startGame(next ? G.stageI + 1 : 0, next ? carryOf() : null); }, 6000);
 }
 const carryOf = () => ({ score: G.stagePts || G.score, weapons: G.weapons.slice(), wpn: G.wpn, ammo: { ...G.ammo }, mag: { ...G.mag }, hp: G.hp });
-function hideMenus() { for (const id of ['title', 'cont', 'tally', 'pause', 'settings']) $(id).classList.remove('on'); }
+function hideMenus() { for (const id of ['title', 'cont', 'tally', 'pause', 'settings', 'how', 'changes', 'cred']) $(id).classList.remove('on'); }
 function cap(t) { if (SHOWCASE && parent !== window) parent.postMessage({ jssCap: t }, '*'); }
 
 // ---------- bot (showcase attract mode and QA) ----------
@@ -919,19 +920,35 @@ addEventListener('contextmenu', e => e.preventDefault());
 addEventListener('wheel', e => { if (G.state === 'move' || G.state === 'stop' || G.state === 'boss') cycleWeapon(e.deltaY > 0 ? 1 : -1); });
 addEventListener('keydown', e => {
   const k = e.key.toLowerCase();
+  if (document.querySelector('.menu.on') && k !== 'escape' && k !== 'p') return;
   if (k === 'r') startReload();
   if (k === 'q') cycleWeapon(1);
   if (k >= '1' && k <= '4') { const w = ORDER[+k - 1]; if (G.weapons.includes(w)) switchTo(w); }
   if (k === 'escape' || k === 'p') togglePause();
 });
 function togglePause() {
+  if (sheet()) return;
   if (['move', 'stop', 'boss'].includes(G.state)) { G.paused = !G.paused; $('pause').classList.toggle('on', G.paused); audio.duck(G.paused); }
 }
 // menu wiring
-$('bPlay').onclick = () => startGame(0);
-$('bSettings').onclick = () => { $('settings').classList.add('on'); syncSettings(); };
-$('bSetBack').onclick = () => $('settings').classList.remove('on');
+$('bRestart').onclick = () => { G.paused = false; hideMenus(); audio.duck(false); startGame(G.stageI); };
+/* 0.6.0 sheets (Settings, How To Play, What's New, Credits) open over the title or the pause screen; Back or Esc closes the one on top */
+const SHEETS = ['settings', 'how', 'changes', 'cred'];
+function sheet() { const id = SHEETS.find(i => $(i).classList.contains('on')); if (!id) return false; $(id).classList.remove('on'); return true; }
+window.__sheet = sheet;
+document.addEventListener('click', e => { const o = e.target.closest && e.target.closest('[data-open]'); if (o) { sheet(); const s = $(o.dataset.open); s.classList.add('on'); s.querySelector('.scroll').scrollTop = 0; syncSettings(); for (const c of s.querySelectorAll('canvas[data-spr]')) sprTo(c); } else if (e.target.closest && e.target.closest('[data-back]')) sheet(); });
+function sprTo(c) { const F = SPR.fam[c.dataset.spr]; if (!F) return; const r = Object.values(F.map)[0].r; c.width = r[2]; c.height = r[3]; c.getContext('2d').drawImage(F.img, r[0], r[1], r[2], r[3], 0, 0, r[2], r[3]); }
+const CHANGES = [['0.6.0 New Menus And HUD', 'Stages are blast doors on the title screen: up if you can play it, shut until you clear the one before', 'How To Play, Settings, What\'s New and Credits have their own screens', 'The guns you carry show as pictures above your ammo', 'No more red flash over the whole screen when you are hit: your health plate flares instead', 'Restart Stage on the pause screen', 'Arrow keys and Enter work in every menu'],
+  ['0.5.1', 'The pointer stays visible on menus'], ['0.5.0 Two New Stages', 'Deep Vault and Sludge Works, each with its own boss', 'Your score, guns and ammo carry over to the next stage']];
+const CREDITS_HTML = [['Levels, Sprites And World Sounds', ['Freedoom 0.13.0, by the contributors to the Freedoom project. BSD 3-Clause licence, copyright 2001-2024.']],
+  ['Music', ['Title: Battle Music, by jonasblakewood', 'Stage 1: Thrash Metal, by alex-morgan', 'Stage 2: Fight Music, by jonasblakewood', 'Stage 3: Intense Metal: Fast And Strong, by strawberry_candy', 'Boss: Action Heavy Metal: Burning Up, by strawberry_candy', 'All from Pixabay, under the Pixabay Content License.']],
+  ['Gun And Explosion Sounds', ['Pole Position Production, BluezoneCorp, David Dumais, Rescopic Sound']],
+  ['Typefaces', ['Metal Mania (Open Window) and Saira Condensed (Omnibus-Type), SIL Open Font License']],
+  ['Code', ['three.js, MIT licence', 'Game by Jakey Snakey Studios']]].map(c => `<h4>${c[0]}</h4>` + c[1].map(x => `<p>${x}</p>`).join('')).join('');
+$('chgB').innerHTML = CHANGES.map(c => `<h4>${c[0]}</h4>` + c.slice(1).map(x => `<p>${x}</p>`).join('')).join('');
+$('credB').innerHTML = CREDITS_HTML;
 $('bResume').onclick = () => togglePause();
+$('pz').onclick = () => { if (!G.paused) togglePause(); };
 $('bQuit').onclick = () => { G.paused = false; hideMenus(); toTitle(); };
 $('bCont').onclick = () => doContinue();
 $('bGiveUp').onclick = () => { hideMenus(); toTitle(); };
@@ -950,8 +967,11 @@ function hudPic(name, x, y, s) { const r = HUDR[name]; if (!r) return 0; hx.draw
 function hudNum(n, x, y, s, align = 'right', pct = false) {
   const str = String(Math.max(0, Math.floor(n))); let w = 0; for (const c of str) w += (HUDR['STTNUM' + c]?.[2] || 14) * s; if (pct) w += (HUDR.STTPRCNT?.[2] || 14) * s;
   let cx = align === 'right' ? x - w : align === 'center' ? x - w / 2 : x;
+  /* 0.6.0: the original digits are dark red on near black; lifted so they read at a glance */
+  const of = hx.filter; hx.filter = 'brightness(2.1) saturate(.8)';
   for (const c of str) cx += hudPic('STTNUM' + c, cx, y, s);
   if (pct) hudPic('STTPRCNT', cx, y, s);
+  hx.filter = of || 'none';
 }
 function drawWeapon(s) {
   if (!SET.gun || !['move', 'stop', 'boss', 'won', 'intro'].includes(G.state)) return;
@@ -973,9 +993,6 @@ function drawWeapon(s) {
 function drawHud(dt) {
   hx.clearRect(0, 0, W, H);
   const s = Math.max(1.5, H / 260);
-  // damage and pickup tints, as the palette flashes did
-  if (G.hurtT > 0) { hx.fillStyle = `rgba(200,0,0,${G.hurtT * 0.7})`; hx.fillRect(0, 0, W, H); }
-  if (G.pickT > 0) { hx.fillStyle = `rgba(230,200,80,${G.pickT * 0.5})`; hx.fillRect(0, 0, W, H); }
   if (G.state === 'title' || G.state === 'load') return;
   if (G.state === 'cut' || CUT.bars > 0) drawBars();
   if (G.state === 'cut') { drawMsgs(); return; }
@@ -1022,11 +1039,12 @@ function drawHud(dt) {
   }
   // status: two tight plates that hug what they show (Jacob, Review 1: less wasted space)
   const k = s * 0.78, pad = Math.round(H * 0.018), m = 4 * k;
+  const flare = G.hurtT > 0 ? [`rgba(255,60,30,${Math.min(1, G.hurtT * 2.4)})`, 5] : G.pickT > 0 ? [`rgba(255,205,70,${Math.min(1, G.pickT * 3)})`, 4] : null;   /* 0.6.0: a hit flares the health plate, a pickup turns it gold; the picture itself is never tinted */
   const plate = (x, y, w, h, left) => {
     const c = h * 0.32; hx.beginPath();
     if (left) { hx.moveTo(x, y); hx.lineTo(x + w - c, y); hx.lineTo(x + w, y + c); hx.lineTo(x + w, y + h); hx.lineTo(x, y + h); }
     else { hx.moveTo(x + c, y); hx.lineTo(x + w, y); hx.lineTo(x + w, y + h); hx.lineTo(x, y + h); hx.lineTo(x, y + c); }
-    hx.closePath(); hx.fillStyle = 'rgba(10,5,3,0.62)'; hx.fill(); hx.strokeStyle = 'rgba(255,120,40,0.4)'; hx.lineWidth = 1.5; hx.stroke();
+    hx.closePath(); hx.fillStyle = 'rgba(10,5,3,0.74)'; hx.fill(); const f = left && flare; hx.strokeStyle = f ? f[0] : 'rgba(255,140,60,0.7)'; hx.lineWidth = (f ? f[1] : 1.5) * Math.max(1, H / 1080); hx.stroke();
   };
   const numW = (n, sc, pct) => { let w = 0; for (const c of String(Math.max(0, Math.floor(n)))) w += (HUDR['STTNUM' + c]?.[2] || 14) * sc; return w + (pct ? (HUDR.STTPRCNT?.[2] || 14) * sc : 0); };
   // left: face, health number, health bar
@@ -1046,7 +1064,8 @@ function drawHud(dt) {
   const P = WP[G.wpn], mag = G.mag[G.wpn] ?? 0, rel = G.reloadT > 0 ? 1 - G.reloadT / P.reload : -1;
   const shown = rel >= 0 ? Math.floor(P.mag * rel) : mag, few = P.mag <= 12;
   const pw = few ? 3.4 * k : 2.2 * k, pg = few ? 1.8 * k : 0.9 * k, segs = few ? P.mag : 20, pipsW = segs * (pw + pg) - pg;
-  const nW = numW(P.mag, k, false), rw = m * 2.2 + pipsW + 6 * k + nW + m, rx = W - pad - rw;
+  const nW = numW(P.mag, k, false), gf = `800 ${Math.max(13, Math.round(8.2 * k))}px "Saira Condensed"`; hx.font = gf;
+  const rw = Math.max(m * 2.2 + pipsW + 6 * k + nW + m, m * 3.2 + hx.measureText(P.name + '  +000').width), rx = W - pad - rw;
   plate(rx, py, rw, ph, false);
   const pipH = few ? 12 * k : 9 * k, pipY = py + m + 2 * k, px0 = rx + m * 2.2;
   for (let i = 0; i < segs; i++) {
@@ -1056,22 +1075,27 @@ function drawHud(dt) {
     if (few && on) { hx.fillStyle = 'rgba(255,255,255,0.35)'; hx.fillRect(px0 + i * (pw + pg), pipY, pw, 2 * k); }
   }
   hudNum(mag, rx + rw - m, py + m + 1 * k, k, 'right');
-  hx.font = `700 ${Math.round(7.5 * k)}px "Saira Condensed"`; hx.textBaseline = 'alphabetic';
-  hx.textAlign = 'left'; hx.fillStyle = '#c8b48a'; hx.fillText(rel >= 0 ? 'Reloading' : P.name, px0, py + ph - m);
+  hx.font = `800 ${Math.max(13, Math.round(8.2 * k))}px "Saira Condensed"`; hx.textBaseline = 'alphabetic';
+  hx.textAlign = 'left'; hx.fillStyle = '#ecd3a0'; hx.fillText(rel >= 0 ? 'Reloading' : P.name, px0, py + ph - m);
   hx.textAlign = 'right'; hx.fillStyle = '#f3d9a0'; hx.fillText(G.wpn === 'pistol' ? '∞' : '+' + (G.ammo[G.wpn] ?? 0), rx + rw - m, py + ph - m);
-  hx.textAlign = 'right'; hx.font = `800 ${Math.round(H * 0.035)}px "Saira Condensed"`; hx.fillStyle = '#f3d9a0';
-  hx.fillText(G.score.toLocaleString(), W - pad, pad + H * 0.03);
-  if (G.combo > 1) { hx.font = `800 ${Math.round(H * 0.026)}px "Saira Condensed"`; hx.fillStyle = '#ffb02e'; hx.fillText('Combo x' + G.combo, W - pad, pad + H * 0.065); }
-  // owned weapons strip
-  hx.textAlign = 'left'; hx.font = `800 ${Math.round(H * 0.028)}px "Saira Condensed"`;
-  ORDER.forEach((w, i) => { const own = G.weapons.includes(w); hx.fillStyle = w === G.wpn ? '#ffd23c' : own ? '#bba57a' : 'rgba(255,255,255,0.14)'; hx.fillText(String(i + 1), pad + i * H * 0.034, pad + H * 0.03); });
+  // score, top centre as on a cabinet; the combo sits under it only while one is running
+  const big = (t, x, y, px, col) => { hx.font = `800 ${Math.round(px)}px "Saira Condensed"`; hx.lineJoin = 'round'; hx.lineWidth = Math.max(3, px * 0.14); hx.strokeStyle = 'rgba(0,0,0,0.85)'; hx.strokeText(t, x, y); hx.fillStyle = col; hx.fillText(t, x, y); };
+  hx.textAlign = 'center'; const bossUp = BO && BO.e.alive, sx0 = bossUp ? W - pad : W / 2; if (bossUp) hx.textAlign = 'right';
+  big(G.score.toLocaleString(), sx0, pad + H * 0.036, Math.max(24, H * 0.046), '#fff0cf');
+  if (G.combo > 1) big('Combo X' + G.combo, sx0, pad + H * 0.071, Math.max(17, H * 0.028), '#ffb02e');
+  // the guns you carry, as the pickups you grabbed, stacked over the ammo plate; the one in hand is lit
+  if (G.weapons.length > 1) { const gh = H * 0.04, gw = gh * 2.3; let gy = py - gh - H * 0.012;
+    for (const w of ORDER) { if (!G.weapons.includes(w) || w === G.wpn) continue; const F = SPR.fam[(PICK[w] || {}).fam]; hx.fillStyle = 'rgba(10,5,3,0.62)'; hx.fillRect(W - pad - gw, gy, gw, gh);
+      if (F) { const r = Object.values(F.map)[0].r, q = Math.min(gw * 0.84 / r[2], gh * 0.8 / r[3]); hx.drawImage(F.img, r[0], r[1], r[2], r[3], W - pad - gw / 2 - r[2] * q / 2, gy + gh / 2 - r[3] * q / 2, r[2] * q, r[3] * q); }
+      else { hx.font = `800 ${Math.max(13, Math.round(gh * 0.5))}px "Saira Condensed"`; hx.textAlign = 'center'; hx.fillStyle = '#ecd3a0'; hx.fillText(w === 'pistol' ? 'Magnum' : WP[w].name, W - pad - gw / 2, gy + gh * 0.68); }
+      gy -= gh + H * 0.006; } }
   drawMsgs();
   const fa = G.state === 'fade' ? Math.min(1, G.fadeT / 0.4) : Math.max(0, (G.fadeIn || 0) / 0.5);
   if (fa > 0) { hx.fillStyle = `rgba(0,0,0,${fa})`; hx.fillRect(0, 0, W, H); }
 }
 function drawBars() {
   const b = CUT.bars * H * 0.11; hx.fillStyle = '#000'; hx.fillRect(0, 0, W, b); hx.fillRect(0, H - b, W, b);
-  if (G.state === 'cut' && CUT.t > 0.6 && !G.bot) { hx.font = `600 ${Math.round(H * 0.022)}px "Saira Condensed"`; hx.textAlign = 'right'; hx.fillStyle = 'rgba(243,217,160,0.55)'; hx.fillText('Click To Skip', W - H * 0.03, H - b * 0.4); }
+  if (G.state === 'cut' && CUT.t > 0.6 && !G.bot) { hx.font = `800 ${Math.max(15, Math.round(H * 0.026))}px "Saira Condensed"`; hx.textAlign = 'right'; hx.fillStyle = '#f3d9a0'; hx.fillText('Shoot To Skip', W - H * 0.03, H - b * 0.4); }
 }
 function drawMsgs() {
   // big message and subtitle
