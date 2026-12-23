@@ -3,6 +3,9 @@
 **Paused (Jacob, Dec 20, 2026).** Steel Badge is the lead light gun game and is finished to 1.0 first. This game takes no new features until then; only fixes Jacob reports. When it restarts, it gets the shared cabinet layer from Steel Badge (`steel-badge/docs/cabinet-layer.md`: two players, coin/start, attract mode, high scores, calibration) and a locked 1.0 checklist.
 
 ## Now
+- [x] 0.6.0 UI and menu design pass on the test page — Dec 23, 2026
+- [ ] Jacob: play 0.6.0 on the test page with the light gun, then promote it. Copy `next/index.html` and `next/src/` over the root (drop the base href and import map). — Dec 23, 2026
+- [ ] Controller support: the game has none, so the menus take mouse, light gun, touch and keys only — Dec 23, 2026
 - Jacob's playtest of 0.2.0 and his notes in Erebus Review 1 (Visual Editor).
 
 ## Done (0.2.0, from Jacob's first playtest)

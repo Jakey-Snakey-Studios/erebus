@@ -1,5 +1,15 @@
 # Erebus Changelog
 
+## 0.6.0 (Dec 23, 2026): New Menus And HUD (Test Page)
+Design pass on every screen, on a new hidden test page at `next/`. The live game is unchanged.
+- **Stage select.** Three blast doors: open with a picture of the stage if you can play it, shut until you clear the one before. It replaces a Play button that did the same thing as Stage 1.
+- **HUD.** The score is top centre, the guns you carry are pictures, and the health and ammo digits are bright enough to read.
+- **No red over the screen** when you are hit. The health plate flares instead.
+- Restart Stage on the pause screen.
+- How To Play, Settings, What's New and Credits each have their own screen, over the title and over the pause screen.
+- Arrow keys, Enter and Esc work in every menu (`jss-menu.js`).
+- A Pause button on phones and iPads, where there was no way to pause.
+
 ## 0.5.1 (Dec 21, 2026): Pointer Rule
 - Pointer stays visible on menus; hides only in play once a controller or light gun is used (Jacob, 21 Dec). The stage still hides the pointer under the game's own crosshair while you aim with the mouse.
 
